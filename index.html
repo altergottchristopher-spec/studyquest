@@ -207,7 +207,7 @@ details.ref{margin-top:28px;padding:12px 16px;border-radius:12px;background:var(
 const K='chemquest-v1'; // original key kept so earlier progress still loads
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],app=$('#app');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
-function normS(S){S=Object.assign({xp:0,best:{},miss:{},known:{},read:{},last:'',streak:0,speed:{},match:{},exam:{},snd:true,t:0},S||{});
+function normS(S){S=Object.assign({xp:0,best:{},miss:{},known:{},read:{},last:'',streak:0,speed:{},match:{},exam:{},snd:true,t:0,gnt:{}},S||{});
   if(!S.v){ // v1 stored chemistry-only ids like "13q1"; prefix them with the subject id
     const fix=o=>Object.fromEntries(Object.entries(o||{}).map(([a,b])=>[a.includes(':')?a:'chem130:'+a,b]));
     for(const k of ['best','miss','known','read'])S[k]=fix(S[k]);
@@ -345,7 +345,7 @@ function subject(){const s=sub,nm=missIn(s).length;
   app.innerHTML=`<section class="band hero"><div class="wrap">
   ${SUB.length>1?'<a class="back" href="#">← All subjects</a>':''}
   <div class="herohead"><div><h1>${s.name}</h1><p>${s.course?s.course+'. ':''}Pick a chapter tile to study it seven ways, or test yourself across all of them. Rank: <b>${rank()}</b>.</p></div>
-  <div class="acts">${s.exams?`<a class="btn" href="#${s.id}-exams">Mock exams</a>`:''}<button class="btn${s.exams?' alt':''}" data-go="mix">Mixed quiz</button><button class="btn alt" data-go="speed">60-second speed round${S.speed[s.id]?' · best '+S.speed[s.id]:''}</button><button class="btn alt" data-go="review" ${nm?'':'disabled'}>Fix mistakes (${nm})</button></div></div>
+  <div class="acts">${s.exams?`<a class="btn" href="#${s.id}-exams">Mock exams</a>`:''}<button class="btn${s.exams?' alt':''}" data-go="mix">Mixed quiz</button><button class="btn alt" data-go="speed">60-second speed round${S.speed[s.id]?' · best '+S.speed[s.id]:''}</button><button class="btn alt" data-go="review" ${nm?'':'disabled'}>Fix mistakes (${nm})</button>${(g=>g?`<button class="btn alt" data-go="gauntlet">Resume the Gauntlet · ${g.i}/${g.ids.length}</button><button class="btn alt" data-go="gnew">Restart</button>`:`<button class="btn alt" data-go="gauntlet">The Gauntlet · all ${s.ALL.length} questions</button>`)(S.gnt[s.id])}</div></div>
   <nav class="table" aria-label="Chapters">${s.ch.map((_,i)=>tile(s,i,1)).join('')}</nav>
   <div class="legend">${s.units.map(u=>`<span style="--c:${u[1]}">${u[0]}</span>`).join('')}</div>
   </div></section>${howBand()}`}
@@ -422,10 +422,10 @@ function matchDone(){clearInterval(timer);const t=+((Date.now()-mt.t0)/1000).toF
 function tfItems(){const T=C().T;return shuf(T.map((_,i)=>i)).slice(0,10).map(i=>{const tr=Math.random()<.5,o=tr?T[i]:T[(i+1+(Math.random()*(T.length-1)|0))%T.length];
   return{c:cur,q:`<b>${T[i][0]}</b> means: “${o[1]}”`,ok:tr?'True':'False',opts:['True','False'],x:`<b>${T[i][0]}</b>: ${T[i][1]}`}})}
 function gapItems(){const all=bolds();return shuf(C().L.flatMap(l=>[...l.matchAll(/<b>(.*?)<\/b>/g)].map(m=>({c:cur,long:1,q:l.replace(m[0],'<span class="gap">blank</span>'),ok:m[1],bad:shuf(all.filter(x=>x!==m[1])).slice(0,3),x:l})))).slice(0,8)}
-function start(mode){const s=sub,pick=(a,n)=>a.map(q=>[(S.best[q.id]?1:0)+Math.random(),q]).sort((a,b)=>a[0]-b[0]).slice(0,n).map(z=>z[1]);
-  const qs=mode==='quiz'?pick(s.P[cur],10):mode==='mix'?pick(s.ALL,15):mode==='review'?shuf(missIn(s)).slice(0,20):mode==='speed'?shuf(s.ALL):mode==='tf'?tfItems():gapItems();
+function start(mode){if(mode==='gnew'){delete S.gnt[sub.id];mode='gauntlet'}const s=sub,g=mode==='gauntlet'&&S.gnt[sub.id],pick=(a,n)=>a.map(q=>[(S.best[q.id]?1:0)+Math.random(),q]).sort((a,b)=>a[0]-b[0]).slice(0,n).map(z=>z[1]);
+  const qs=mode==='quiz'?pick(s.P[cur],10):mode==='mix'?pick(s.ALL,15):mode==='review'?shuf(missIn(s)).slice(0,20):mode==='speed'?shuf(s.ALL):mode==='gauntlet'?(g?g.ids.map(id=>s.ALL.find(q=>q.id===id)).filter(Boolean):shuf(s.ALL)):mode==='tf'?tfItems():gapItems();
   if(!qs.length)return;clearInterval(timer);
-  run={mode,qs,i:0,score:0,combo:0,maxc:0,xp:0,ans:false,track:!['tf','gap'].includes(mode),end:mode==='speed'?Date.now()+60000:0};
+  run={mode,qs,i:g?Math.min(g.i,qs.length-1):0,score:g?g.score:0,combo:0,maxc:g?g.maxc:0,xp:0,ans:false,track:!['tf','gap'].includes(mode),end:mode==='speed'?Date.now()+60000:0};
   let lastR=61;
   if(mode==='speed')timer=setInterval(()=>{const r=Math.max(0,Math.ceil((run.end-Date.now())/1000)),e=$('#tm');if(e){e.textContent=r+'s';e.classList.toggle('hurry',r<=10)}
     if(r<lastR&&r<=5&&r>0)sfx.tick();lastR=r;if(r<=0)finish()},250);
@@ -437,7 +437,7 @@ function ask(){const q=run.qs[run.i];run.ans=false;run.ch=q.opts||shuf([q.ok,...
   <span>${sp?`<b id="tm">${Math.ceil((run.end-Date.now())/1000)}s</b> · ${run.score} correct`:`Question ${run.i+1} of ${n}`}</span>
   <span class="sp combo${run.combo>1?' hot':''}">${run.combo>1?'Combo ×'+mult(run.combo)+(run.combo>=5?' · on fire!':''):''}</span></div>
   <div class="prog"><i style="width:${sp?Math.max(0,(run.end-Date.now())/600):100*run.i/n}%"></i></div>
-  <div class="qcard"><p class="qch">${run.mode==='tf'?'True or false · ':run.mode==='gap'?'Fill the gap · ':''}Chapter ${q.c+1} · ${sub.ch[q.c].t}</p><h2 class="${q.long?'long':''}">${q.q}</h2>
+  <div class="qcard"><p class="qch">${run.mode==='tf'?'True or false · ':run.mode==='gap'?'Fill the gap · ':run.mode==='gauntlet'?'The Gauntlet · ':''}Chapter ${q.c+1} · ${sub.ch[q.c].t}</p><h2 class="${q.long?'long':''}">${q.q}</h2>
   <div class="opts${q.opts?' two':''}">${run.ch.map((a,k)=>`<button class="opt" data-k="${k}" style="--i:${k+2}"><kbd>${q.opts?a[0]:k+1}</kbd><span>${a}</span></button>`).join('')}</div>
   <div id="fb"></div></div></div></section>`}
 function answer(k){if(!run||run.ans)return;run.ans=true;const q=run.qs[run.i],ok=run.ch[k]===q.ok;
@@ -449,13 +449,14 @@ function answer(k){if(!run||run.ans)return;run.ans=true;const q=run.qs[run.i],ok
   const last=run.mode!=='speed'&&run.i+1>=run.qs.length;
   $('#fb').innerHTML=`<div class="fb${ok?'':' no'}"><b>${ok?'Correct!':'Not quite.'}</b>${ok||q.opts?'':` Answer: ${q.ok}`}<p>${q.long?'':q.x||''}</p><div class="row"><button class="btn" data-act="next">${last?'See results':'Next'} (Enter)</button></div></div>`;
   if(ok&&run.mode==='speed')setTimeout(()=>{if(run&&run.ans&&run.qs[run.i]===q)next()},550)}
-function next(){if(!run)return;run.i++;if(run.mode==='speed'&&run.i>=run.qs.length)run.i=0;if(run.mode!=='speed'&&run.i>=run.qs.length)return finish();ask()}
-function finish(){clearInterval(timer);if(!run)return;const r=run;run=null;let note='';
+function next(){if(!run)return;run.i++;if(run.mode==='gauntlet'){S.gnt[sub.id]={ids:run.qs.map(q=>q.id),i:run.i,score:run.score,maxc:run.maxc};save()} // resume point survives Quit and reloads
+  if(run.mode==='speed'&&run.i>=run.qs.length)run.i=0;if(run.mode!=='speed'&&run.i>=run.qs.length)return finish();ask()}
+function finish(){clearInterval(timer);if(!run)return;const r=run;run=null;let note='';if(r.mode==='gauntlet'){delete S.gnt[sub.id];save()}
   if(r.mode==='speed'&&r.score>(S.speed[sub.id]||0)){S.speed[sub.id]=r.score;note='New personal best!';save()}
   const n=r.mode==='speed'?r.i+(r.ans?1:0):r.qs.length,inCh=['quiz','tf','gap'].includes(r.mode),nm=missIn(sub).length;
   if(r.mode!=='speed'&&r.score===n){gain(20);note='Perfect run: +20 bonus XP!'}
   const great=note||r.score>=n*.7;setTimeout(great?sfx.win:sfx.done,150);if(great)setTimeout(()=>confetti(innerWidth/2,innerHeight/3,note?140:70),200);
-  app.innerHTML=`<section class="band"><div class="wrap narrow"><h2>${r.mode==='speed'?'Time!':'Round complete'}</h2>
+  app.innerHTML=`<section class="band"><div class="wrap narrow"><h2>${r.mode==='speed'?'Time!':r.mode==='gauntlet'?'Gauntlet complete!':'Round complete'}</h2>
   <p class="big">${r.score}${r.mode==='speed'?'':' / '+n}</p>${note?`<p><b>${note}</b></p>`:''}
   <div class="stats"><div><b>${Math.round(r.xp)}</b>XP earned</div><div><b>${r.maxc}</b>best combo</div><div><b>${nm}</b>mistakes to fix</div>${r.mode==='quiz'?`<div><b>${starStr(stars(mastery(sub,cur)))}</b>chapter stars</div>`:''}</div>
   <div class="row"><button class="btn" data-go="${r.mode}">Play again</button>${nm?'<button class="btn alt ink" data-go="review">Fix mistakes</button>':''}<button class="btn alt ink" data-act="leave">${inCh?'Back to chapter':'Back to chapters'}</button></div></div></section>`;
