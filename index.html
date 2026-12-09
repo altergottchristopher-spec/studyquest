@@ -6,7 +6,7 @@
 <title>StudyQuest</title>
 <meta name="claude:search" content="A gamified study site where each course chapter is a colourful tile you fill up by studying. Seven ways to learn each chapter: lessons, flip flashcards, multiple-choice quiz, type-the-answer recall, a timed matching game, true-or-false and fill-the-gap, all earning XP, combos, stars, levels and streaks. Timed mock exams generate fresh exam-style questions each attempt, then grade them with a topic breakdown and worked solutions. Built to hold many subjects; like Quizlet or Kahoot study modes.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,500&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: upbeat study buddy, clear and exam-focused.
    IDEA: a table of tiles: every chapter is a tile you fill up, whatever the subject.
@@ -152,6 +152,66 @@ a.tile:hover .sym{animation:wobble .5s}
 .ex{margin:16px 0;padding:14px 18px;border-radius:12px;border:2px dashed color-mix(in srgb,var(--c) 70%,var(--line))}
 .ex .exq{margin:0}.ex ol{margin:8px 0;padding-inline-start:22px}.ex .exa{margin:6px 0 0;font-weight:600}
 .fig{margin:16px auto;max-width:560px;text-align:center}.fig img{max-width:100%;max-height:340px;border-radius:10px;background:#fff}.fig figcaption{font-size:.9em;margin-top:6px}.figs{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:flex-start}.figs .fig{flex:1 1 240px;margin:8px 0}.fig .cr{display:block;font-size:.8em;opacity:.75}.fig .cr a{color:inherit}
+/* BIOL 150 theme: plum and rose "living tissue" palette, Fraunces serif headings, organic tile shapes */
+:root[data-sub=biol150]{--bg:light-dark(#fbf6f1,#140d18);--ink:light-dark(#2b1824,#f2e7ee);--mute:light-dark(#7b6371,#b9a3b3);--line:light-dark(#ecdfe2,#30223a);--card:light-dark(#f6ecef,#1f1526);--hero:light-dark(#3b1642,#1c0b22);--acc:#d6336c;--tink:#2b1824}
+[data-sub=biol150] h1,[data-sub=biol150] h2,[data-sub=biol150] h3,[data-sub=biol150] .sym,[data-sub=biol150] .big{font-family:Fraunces,Georgia,serif;letter-spacing:-.01em}
+[data-sub=biol150] .brand span,[data-sub=biol150] .xp .meter i{color:#ff9cc6;background-color:#ff9cc6}
+[data-sub=biol150] .brand span{background:none}
+[data-sub=biol150] .hero{background:radial-gradient(60% 120% at 92% 10%,#7a2a6a66,transparent 60%),radial-gradient(40% 80% at 8% 100%,#2f6b2555,transparent 70%),var(--hero)}
+[data-sub=biol150] .hero p{color:#ecd5e4}
+[data-sub=biol150] .tile{border-radius:28px 28px 28px 8px;box-shadow:inset 0 -5px 0 #0000001a,0 6px 16px #3b164222}
+[data-sub=biol150] .tile:hover{transform:translateY(-3px) rotate(-.6deg)}
+[data-sub=biol150] .btn{border-radius:99px}
+[data-sub=biol150] .legend span{border-radius:99px}
+[data-sub=biol150] .learn li,[data-sub=biol150] .ds,[data-sub=biol150] .deep{border-radius:18px}
+.cellband{background:radial-gradient(120% 90% at 20% 0%,#2a1638 0%,#120a1c 60%,#0b0712 100%);color:#f3e9f7}
+.cell-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:14px;margin-bottom:18px}
+.cell-kicker{font:italic 15px/1 Georgia,'Times New Roman',serif;color:#ff8fc4;margin:0 0 6px;letter-spacing:.04em}
+.cellband h2{margin:0;font-family:Georgia,'Times New Roman',serif;font-weight:700;font-size:clamp(24px,3vw,34px);color:#fff}
+.cell-ctrls{display:flex;flex-wrap:wrap;gap:8px}
+.cell-seg{display:inline-flex;background:#ffffff14;border-radius:99px;padding:3px}
+.cell-seg button,.cell-btn{font:inherit;font-size:14px;border:0;border-radius:99px;padding:7px 16px;cursor:pointer;color:#f3e9f7;background:transparent;transition:background .3s,color .3s,transform .2s}
+.cell-seg button[aria-pressed=true]{background:linear-gradient(135deg,#ff5fa2,#b46cff);color:#fff;box-shadow:0 4px 14px #ff5fa255}
+.cell-btn{border:1px solid #ffffff33}.cell-btn:hover{background:#ffffff14;transform:translateY(-1px)}
+.cell-stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:stretch}
+@media (max-width:820px){.cell-stage{grid-template-columns:1fr}}
+.cell-lens{position:relative;border-radius:28px;overflow:hidden;background:radial-gradient(circle at 50% 45%,#f7eef3 0%,#e9d7e6 55%,#cdb3cf 100%);box-shadow:inset 0 0 90px #3a1840aa,0 20px 50px #0008}
+.cell-lens::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 50%,transparent 58%,#1a0b2299 100%),repeating-radial-gradient(circle at 30% 40%,#0000 0 3px,#5a2a6008 3px 4px)}
+.cell-svg{display:block;width:100%;height:auto}
+.cell-svg .org{cursor:pointer;transition:opacity .5s,filter .3s;outline:none}
+.cell-svg .org:hover,.cell-svg .org:focus-visible,.cell-svg .org.lit{filter:url(#glow)}
+.cell-stage.picked .cell-svg .org:not(.sel):not([data-k=cytosol]):not([data-k=membrane]){opacity:.28}
+.cell-svg .org.sel{filter:url(#glow)}
+.cell-stage.animal .p-only,.cell-stage.plant .a-only{opacity:0;pointer-events:none}
+.cell-stage.animal .p-shape,.cell-stage.plant .a-shape{opacity:0}
+.cell-svg .a-shape,.cell-svg .p-shape{transition:opacity .7s}
+.cell-svg .drift{animation:cdrift 9s ease-in-out infinite alternate;animation-delay:var(--dl);transform-box:fill-box;transform-origin:center}
+.cell-svg [data-k=cytosol] .drift,.cell-svg [data-k=membrane] .drift,.cell-svg [data-k=wall] .drift{animation:cbreathe 7s ease-in-out infinite alternate}
+@keyframes cdrift{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(3px,-4px) rotate(.6deg)}100%{transform:translate(-3px,3px) rotate(-.5deg)}}
+@keyframes cbreathe{to{transform:scale(1.008)}}
+.cy{fill:#f9e3ef;opacity:.9}.mb{fill:none;stroke:#c2367a;stroke-width:7}.wl{fill:none;stroke:#6f9a3a;stroke-width:16;opacity:.85}
+.ck{fill:none;stroke:#b98bc4;stroke-width:1.5;stroke-dasharray:2 5;opacity:.7}
+.nu{fill:#6b3fa0}.nuin{fill:#8a5cc2}.pore{fill:#f9e3ef}.chr{fill:none;stroke:#cfb3ee;stroke-width:3;stroke-linecap:round;opacity:.7}.nl{fill:#3b1d6b}
+.re path{fill:none;stroke:#e06aa8;stroke-width:6;stroke-linecap:round}.rb{fill:#5b2a86}
+.se{fill:none;stroke:#f0a35e;stroke-width:7;stroke-linecap:round}
+.gg path{fill:none;stroke:#e8b23a;stroke-width:9;stroke-linecap:round}.ve{fill:#f4c96b;stroke:#c98a1d;stroke-width:2}
+.mo{fill:#ef6b5b;stroke:#a83a2e;stroke-width:3}.mi{fill:none;stroke:#ffd2c9;stroke-width:2.5;stroke-linejoin:round}
+.co{fill:#5fae4e;stroke:#2f6b25;stroke-width:3}.gr{fill:#2f6b25}
+.ly{fill:#b84a8c}.lyd{fill:#f4c2de}.px{fill:#79b8c9}.pxc{fill:#2f6f80}.ce{fill:#d48a3c;stroke:#8a4f14;stroke-width:2}
+.vc{fill:#cfe4f2;stroke:#7aa5c2;stroke-width:3;opacity:.95}
+.trailpath{fill:none;stroke:#fff0;stroke-width:3}.tracing .trailpath{stroke:#ff5fa2aa;stroke-dasharray:6 8;animation:cdash 1s linear infinite}
+@keyframes cdash{to{stroke-dashoffset:-28}}
+.protein{fill:#ff2d8a;stroke:#fff;stroke-width:3;filter:url(#glow)}
+.cell-card{background:#fbf4e6;color:#2a1a20;border-radius:18px;padding:20px 22px;border:2px dashed #c9a87a;box-shadow:0 14px 36px #0007;font-family:Georgia,'Times New Roman',serif}
+.cell-card.in{animation:cin .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes cin{from{opacity:0;transform:translateX(18px) rotate(1.5deg)}}
+.cell-card h3{margin:2px 0 10px;font-size:24px;color:#5a1d3e}.cell-card p{margin:0 0 12px;font-size:15px;line-height:1.55}
+.cell-tag{font:600 11px/1 ui-monospace,Consolas,monospace!important;text-transform:uppercase;letter-spacing:.14em;color:#a0566f;border-bottom:1px solid #e3cfae;padding-bottom:8px}
+.cell-ch{font:600 14px Inter,system-ui,sans-serif;color:#b0306f;text-decoration:none}.cell-ch:hover{text-decoration:underline}
+.cell-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.cell-pill{font:13px Inter,system-ui,sans-serif;border:1px solid #ffffff2a;background:#ffffff0d;color:#f3e9f7;border-radius:8px;padding:6px 12px;cursor:pointer;transition:background .25s,border-color .25s,transform .2s}
+.cell-pill:hover{transform:translateY(-2px);border-color:#ff8fc4}.cell-pill.on{background:#ff5fa2;border-color:#ff5fa2;color:#fff}
+@media (prefers-reduced-motion:reduce){.cell-svg .drift,.cell-card.in,.tracing .trailpath{animation:none!important}}
 .ptband h2{margin:0 0 12px}.pt-modes{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .pt-mode{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:6px 14px;font:inherit;font-size:14px;cursor:pointer;transition:background .25s,color .25s}
 .pt-mode[aria-pressed=true]{background:var(--ink);color:var(--bg)}
@@ -235,7 +295,10 @@ details.ref{margin-top:28px;padding:12px 16px;border-radius:12px;background:var(
 <script src="subjects/chem130-img.js" charset="utf-8"></script>
 <script src="subjects/biol150.js" charset="utf-8"></script>
 <script src="subjects/biol150-more.js" charset="utf-8"></script>
+<script src="subjects/biol150-notes-1.js" charset="utf-8"></script>
+<script src="subjects/biol150-notes-2.js" charset="utf-8"></script>
 <script src="ptable.js" charset="utf-8"></script>
+<script src="cell.js" charset="utf-8"></script>
 <script>
 {
 const K='chemquest-v1'; // original key kept so earlier progress still loads
@@ -387,7 +450,7 @@ function subject(){const s=sub,nm=missIn(s).length;
   <div class="acts">${s.exams?`<a class="btn" href="#${s.id}-exams">Mock exams</a>`:''}<button class="btn${s.exams?' alt':''}" data-go="mix">Mixed quiz</button><button class="btn alt" data-go="speed">60-second speed round${S.speed[s.id]?' · best '+S.speed[s.id]:''}</button><button class="btn alt" data-go="review" ${nm?'':'disabled'}>Fix mistakes (${nm})</button>${(g=>g?`<button class="btn alt" data-go="gauntlet">Resume the Gauntlet · ${g.i}/${g.ids.length}</button><button class="btn alt" data-go="gnew">Restart</button>`:`<button class="btn alt" data-go="gauntlet">The Gauntlet · all ${s.ALL.length} questions</button>`)(S.gnt[s.id])}</div></div>
   <nav class="table" aria-label="Chapters">${s.ch.map((_,i)=>tile(s,i,1)).join('')}</nav>
   <div class="legend">${s.units.map(u=>`<span style="--c:${u[1]}">${u[0]}</span>`).join('')}</div>
-  </div></section>${s.id==='chem130'&&window.PTABLE?PTABLE.html():''}${howBand()}`}
+  </div></section>${s.id==='chem130'&&window.PTABLE?PTABLE.html():''}${s.id==='biol150'&&window.CELL?CELL.html():''}${howBand()}`}
 
 let sub=SUB[0],cur=0,tab='learn',fc=null,tp=null,mt=null,run=null,timer=0;
 const C=()=>sub.ch[cur],tid=i=>sub.id+':'+cur+'t'+i;
@@ -569,7 +632,7 @@ function examSubmit(auto){if(!ex)return;
 function route(){clearInterval(timer);sayStop();run=null;tp=null;mt=null;ex=null;const h=location.hash.slice(1);
   if(h==='account'){account();return scrollTo(0,0)}
   const old=h.match(/^ch-(\d+)$/);if(old)return location.replace('#'+SUB[0].id+'-'+old[1]); // links from the chemistry-only version
-  const m=h.match(/^([A-Za-z0-9]+)(?:-(\d+|exams))?$/),s=m&&SUB.find(x=>x.id===m[1]);
+  const m=h.match(/^([A-Za-z0-9]+)(?:-(\d+|exams))?$/),s=m&&SUB.find(x=>x.id===m[1]);document.documentElement.dataset.sub=s?s.id:'';
   if(s&&m[2]==='exams'&&s.exams){sub=s;examList()}
   else if(s&&m[2]&&s.ch[m[2]-1]){if(sub!==s||cur!==m[2]-1)fc=null;sub=s;cur=m[2]-1;chapter()}
   else if(s||SUB.length===1){sub=s||SUB[0];subject()}else library();scrollTo(0,0)}

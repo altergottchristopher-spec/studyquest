@@ -1,0 +1,97 @@
+// Interactive cell for the Biology page: a microscope-slide view of an animal or plant cell.
+// window.CELL.html() returns the markup; clicks, zoom and the protein-trail animation are handled here.
+(()=>{
+// key → [name, where, what it does, chapter number]
+const O={
+ membrane:['Plasma membrane','All cells','A phospholipid bilayer studded with proteins. It is selectively permeable: it decides what enters and leaves, and its proteins handle transport, signaling and cell adhesion.',5],
+ nucleus:['Nucleus','Eukaryotic cells','Holds most of the cell\'s DNA as chromatin. A double-membrane nuclear envelope with nuclear pores surrounds it; mRNA is transcribed here and leaves through the pores.',4],
+ nucleolus:['Nucleolus','Inside the nucleus','A dense region where rRNA is made and ribosomal subunits are assembled before being exported to the cytosol.',4],
+ rer:['Rough ER','Eukaryotic cells','ER membranes covered with ribosomes. Proteins meant for secretion, membranes or lysosomes enter it while still being translated, and glycosylation begins here.',4],
+ ser:['Smooth ER','Eukaryotic cells','ER without ribosomes. It makes lipids, detoxifies drugs (abundant in liver cells), stores Ca²⁺ (in muscle) and helps with carbohydrate metabolism.',4],
+ golgi:['Golgi apparatus','Eukaryotic cells','A stack of flattened sacs. Its cis face receives vesicles from the ER; proteins are modified, sorted and shipped from the trans face to their destinations.',4],
+ ribo:['Ribosomes','All cells','Made of rRNA and protein, they translate mRNA into polypeptides. Free ribosomes make cytosolic proteins; bound ribosomes on the ER make secreted and membrane proteins.',12],
+ mito:['Mitochondria','Nearly all eukaryotic cells','The cell\'s ATP factories. The citric acid cycle runs in the matrix; the electron transport chain and ATP synthase sit in the folded inner membrane (cristae). They have their own DNA, a clue to their bacterial origin.',7],
+ lyso:['Lysosomes','Mainly animal cells','Acidic sacs (pH about 4.8) of hydrolytic enzymes that digest macromolecules taken in by endocytosis or the cell\'s own worn-out parts (autophagy).',4],
+ perox:['Peroxisome','Eukaryotic cells','Breaks down hydrogen peroxide with catalase and metabolizes fatty acids and amino acids. It forms by budding from the ER.',4],
+ vesicle:['Vesicles','Eukaryotic cells','Small membrane bubbles that carry cargo from the ER to the Golgi and on to the plasma membrane, where they release it by exocytosis.',5],
+ centro:['Centrosome','Animal cells','The main microtubule-organizing center, with a pair of centrioles. It organizes the mitotic spindle when the cell divides.',16],
+ cyto:['Cytoskeleton','All eukaryotic cells','Microtubules, intermediate filaments and actin filaments. They give the cell its shape, move organelles along tracks and power cell movement.',4],
+ cytosol:['Cytosol','All cells','The fluid between organelles. Glycolysis, many signaling steps and the start of protein synthesis happen here.',7],
+ chloro:['Chloroplasts','Plants and algae','Sites of photosynthesis. Light reactions run in the stacked thylakoids (grana); the Calvin cycle runs in the stroma. Like mitochondria, they have their own DNA.',8],
+ vacuole:['Central vacuole','Plant cells','Can fill up to 90% of the cell. It stores water, ions and pigments, and its water pressure (turgor) keeps the plant firm.',4],
+ wall:['Cell wall','Plants, fungi, bacteria','A layer outside the membrane; in plants it is mostly cellulose. It gives strength and stops the cell from bursting in hypotonic surroundings.',10]
+};
+const ONLY={plant:['chloro','vacuole','wall'],animal:['lyso','centro']};
+let kind='animal',sel=null,trail=false;
+
+const C=(cx,cy,r,cls='')=>`<circle class="${cls}" cx="${cx}" cy="${cy}" r="${r}"/>`;
+const mito=(x,y,a)=>`<g transform="translate(${x} ${y}) rotate(${a})"><ellipse rx="48" ry="22" class="mo"/><path class="mi" d="M-36 0 l8 -14 l8 26 l8 -26 l8 26 l8 -26 l8 26 l8 -14"/></g>`;
+const chl=(x,y,a)=>`<g transform="translate(${x} ${y}) rotate(${a})"><ellipse rx="44" ry="24" class="co"/>${[-22,-6,10,26].map(d=>`<rect x="${d-6}" y="-10" width="12" height="20" rx="3" class="gr"/>`).join('')}</g>`;
+const arcs=(rs,a0,a1,cx,cy)=>rs.map(r=>{const p=a=>[cx+r*Math.cos(a*Math.PI/180),cy+r*Math.sin(a*Math.PI/180)].map(Math.round).join(' ');return `<path d="M${p(a0)} A${r} ${r} 0 0 1 ${p(a1)}"/>`}).join('');
+const dotsOn=(rs,a0,a1,cx,cy,n)=>rs.flatMap(r=>Array.from({length:n},(_,i)=>{const a=(a0+(a1-a0)*(i+.5)/n)*Math.PI/180;return C(Math.round(cx+(r+6)*Math.cos(a)),Math.round(cy+(r+6)*Math.sin(a)),3,'rb')})).join('');
+const G=(k,body,i=0)=>`<g class="org${ONLY.plant.includes(k)?' p-only':''}${ONLY.animal.includes(k)?' a-only':''}" data-k="${k}" tabindex="0" role="button" aria-label="${O[k][0]}"><g class="drift" style="--dl:${-i*1.3}s">${body}</g></g>`;
+
+function svg(){return `<svg class="cell-svg" viewBox="0 0 900 600" aria-label="Diagram of a eukaryotic cell">
+<defs><radialGradient id="cyt" cx="45%" cy="45%"><stop offset="0" stop-color="#3b1d4a"/><stop offset="1" stop-color="#21122e"/></radialGradient>
+<filter id="glow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+${G('wall','<rect x="92" y="52" width="716" height="496" rx="50" class="wl"/>')}
+${G('cytosol',`<path class="cy a-shape" d="M120,300 C110,150 260,70 450,75 C640,80 800,140 790,300 C780,470 640,535 450,530 C250,525 130,450 120,300Z"/><rect class="cy p-shape" x="110" y="70" width="680" height="460" rx="38"/>`)}
+${G('cyto',`<path class="ck" d="M150 260 Q300 200 460 120 M170 400 Q340 360 520 520 M620 100 Q700 260 760 420 M300 520 Q520 400 760 300"/>`)}
+${G('vacuole','<ellipse cx="610" cy="410" rx="150" ry="92" class="vc"/>')}
+${G('ser',`<path class="se" d="M170 430 q20 -30 45 -5 t45 0 t45 -5 M185 465 q25 -25 50 0 t50 0 M200 395 q20 -22 40 0 t40 -2"/>`,2)}
+${G('rer',`<g class="re">${arcs([112,128,144],-105,70,330,290)}</g>${dotsOn([112,128,144],-105,70,330,290,9)}`,1)}
+${G('nucleus',`<circle cx="330" cy="290" r="92" class="nu"/><circle cx="330" cy="290" r="84" class="nuin"/>${Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;return C(Math.round(330+88*Math.cos(a)),Math.round(290+88*Math.sin(a)),3.5,'pore')}).join('')}<path class="chr" d="M270 260 q20 -25 40 0 t40 5 M285 330 q25 15 50 -5 t45 10 M300 300 q10 -8 20 0"/>`)}
+${G('nucleolus','<circle cx="350" cy="275" r="28" class="nl"/>')}
+${G('golgi',`<g class="gg">${[0,1,2,3,4].map(i=>`<path d="M${545+i*3} ${185+i*14} Q600 ${160+i*14} ${655-i*3} ${185+i*14}"/>`).join('')}</g>`,3)}
+${G('vesicle',[[675,250,9],[700,290,7],[530,165,7],[720,175,8],[650,140,6]].map(([x,y,r])=>C(x,y,r,'ve')).join(''),4)}
+${G('mito',mito(205,215,-25)+mito(425,470,12)+mito(705,215,40),5)}
+${G('chloro',chl(190,370,20)+chl(270,150,-15)+chl(470,170,8),6)}
+${G('lyso',[[600,420,16],[675,375,12],[560,470,11]].map(([x,y,r])=>C(x,y,r,'ly')+C(x-4,y-3,3,'lyd')+C(x+4,y+4,2.5,'lyd')).join(''),7)}
+${G('perox',C(505,345,15,'px')+`<rect x="499" y="339" width="12" height="12" class="pxc" transform="rotate(45 505 345)"/>`,8)}
+${G('centro','<g transform="translate(520 400)"><rect x="-6" y="-20" width="12" height="34" rx="3" class="ce"/><rect x="-2" y="2" width="34" height="12" rx="3" class="ce"/></g>',9)}
+${G('ribo',[[160,300],[240,520],[520,250],[600,520],[760,360],[440,110],[150,180],[700,470],[500,520],[630,300]].map(([x,y])=>C(x,y,4,'rb')).join(''),10)}
+${G('membrane',`<path class="mb a-shape" d="M120,300 C110,150 260,70 450,75 C640,80 800,140 790,300 C780,470 640,535 450,530 C250,525 130,450 120,300Z"/><rect class="mb p-shape" x="110" y="70" width="680" height="460" rx="38"/>`)}
+<path id="trailpath" class="trailpath" d="M405 245 L470 230 Q520 205 560 200 L640 210 Q690 170 735 150 L770 140"/>
+<circle class="protein" r="8" cx="-20" cy="-20"/>
+</svg>`}
+
+function card(){if(!sel)return `<p class="cell-tag">Specimen · ${kind} cell</p><h3>Select a structure</h3><p>Click any part of the cell, or pick one from the list. Switch between animal and plant cells to see what changes, or follow a protein through the secretory pathway.</p>`;
+  const [n,w,d,ch]=O[sel];return `<p class="cell-tag">${w}</p><h3>${n}</h3><p>${d}</p><a class="cell-ch" href="#biol150-${ch}">Study chapter ${ch} →</a>`}
+const list=()=>Object.keys(O).filter(k=>!(ONLY[kind==='animal'?'plant':'animal']).includes(k)).map(k=>`<button class="cell-pill${sel===k?' on':''}" data-k="${k}">${O[k][0]}</button>`).join('');
+
+function html(){return `<section class="band cellband" id="cellx"><div class="wrap">
+  <div class="cell-head"><div><p class="cell-kicker">Under the microscope</p><h2>Explore a eukaryotic cell</h2></div>
+  <div class="cell-ctrls"><div class="cell-seg" role="group" aria-label="Cell type"><button data-kind="animal" aria-pressed="${kind==='animal'}">Animal</button><button data-kind="plant" aria-pressed="${kind==='plant'}">Plant</button></div>
+  <button class="cell-btn" data-act="trail">Follow a protein</button><button class="cell-btn" data-act="out">Zoom out</button></div></div>
+  <div class="cell-stage ${kind}"><div class="cell-lens">${svg()}</div><aside class="cell-card" aria-live="polite">${card()}</aside></div>
+  <div class="cell-list">${list()}</div>
+  </div></section>`}
+
+const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+let vb=[0,0,900,600],anim=0;
+function zoomTo(s,box){cancelAnimationFrame(anim);const from=vb.slice(),to=box||[0,0,900,600],t0=performance.now(),D=reduce()?1:650;
+  const step=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);vb=from.map((v,i)=>v+(to[i]-v)*e);s.setAttribute('viewBox',vb.join(' '));if(k<1)anim=requestAnimationFrame(step)};anim=requestAnimationFrame(step)}
+function boxOf(g){const b=g.getBBox(),pad=60,ar=1.5;let w=Math.max(b.width+pad*2,240),h=Math.max(b.height+pad*2,160);if(w/h>ar)h=w/ar;else w=h*ar;
+  return [b.x+b.width/2-w/2,b.y+b.height/2-h/2,w,h]}
+function update(root,zoom){const s=root.querySelector('.cell-svg');root.querySelector('.cell-stage').className='cell-stage '+kind+(sel?' picked':'');
+  s.querySelectorAll('.org').forEach(g=>g.classList.toggle('sel',g.dataset.k===sel));
+  root.querySelector('.cell-card').innerHTML=card();root.querySelector('.cell-list').innerHTML=list();
+  root.querySelectorAll('[data-kind]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kind===kind));
+  const c=root.querySelector('.cell-card');c.classList.remove('in');void c.offsetWidth;c.classList.add('in');
+  if(zoom)zoomTo(s,sel&&!['cytosol','membrane','cyto','wall'].includes(sel)?boxOf(s.querySelector(`.org[data-k="${sel}"]`)):null)}
+function runTrail(root){if(trail)return;trail=true;sel=null;update(root,true);const s=root.querySelector('.cell-svg'),p=s.querySelector('#trailpath'),dot=s.querySelector('.protein'),L=p.getTotalLength(),t0=performance.now(),D=reduce()?1:5200;
+  const stops=[['nucleus',0],['rer',.15],['golgi',.42],['vesicle',.7],['membrane',.95]];s.classList.add('tracing');
+  const step=t=>{const k=Math.min(1,(t-t0)/D),pt=p.getPointAtLength(L*k);dot.setAttribute('cx',pt.x);dot.setAttribute('cy',pt.y);
+    const cur=stops.filter(x=>x[1]<=k).pop()[0];s.querySelectorAll('.org').forEach(g=>g.classList.toggle('lit',g.dataset.k===cur));
+    root.querySelector('.cell-card').innerHTML=`<p class="cell-tag">Secretory pathway</p><h3>${O[cur][0]}</h3><p>${{nucleus:'The gene is transcribed and the mRNA leaves through a nuclear pore.',rer:'Ribosomes on the rough ER translate the mRNA; the protein is threaded into the ER and folded.',golgi:'A vesicle carries it to the Golgi, which modifies and sorts it.',vesicle:'It leaves the trans face in a secretory vesicle.',membrane:'The vesicle fuses with the plasma membrane and releases the protein outside: exocytosis.'}[cur]}</p>`;
+    if(k<1)requestAnimationFrame(step);else setTimeout(()=>{trail=false;s.classList.remove('tracing');dot.setAttribute('cx',-20);s.querySelectorAll('.lit').forEach(g=>g.classList.remove('lit'))},1600)};requestAnimationFrame(step)}
+
+function act(ev){const root=ev.target.closest('#cellx');if(!root||trail)return;const t=ev.target,o=t.closest('.org,.cell-pill'),k=t.closest('[data-kind]'),a=t.closest('[data-act]');
+  if(k){kind=k.dataset.kind;if(sel&&ONLY[kind==='animal'?'plant':'animal'].includes(sel))sel=null;update(root,true)}
+  else if(a)a.dataset.act==='trail'?runTrail(root):(sel=null,update(root,true));
+  else if(o){sel=sel===o.dataset.k?null:o.dataset.k;update(root,true)}}
+document.addEventListener('click',act);
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest?.('#cellx .org')){e.preventDefault();act(e)}});
+console.assert(Object.values(O).every(v=>v.length===4),'cell data self-check');
+window.CELL={html};
+})();
