@@ -79,7 +79,11 @@ const mito=(x,y,a)=>`<g transform="translate(${x} ${y}) rotate(${a})"><ellipse r
 const chl=(x,y,a)=>`<g transform="translate(${x} ${y}) rotate(${a})"><ellipse rx="44" ry="24" class="co"/>${[-22,-6,10,26].map(d=>`<rect x="${d-6}" y="-10" width="12" height="20" rx="3" class="gr"/>`).join('')}</g>`;
 const arcs=(rs,a0,a1,cx,cy)=>rs.map(r=>{const p=a=>[cx+r*Math.cos(a*Math.PI/180),cy+r*Math.sin(a*Math.PI/180)].map(Math.round).join(' ');return `<path d="M${p(a0)} A${r} ${r} 0 0 1 ${p(a1)}"/>`}).join('');
 const dotsOn=(rs,a0,a1,cx,cy,n)=>rs.flatMap(r=>Array.from({length:n},(_,i)=>{const a=(a0+(a1-a0)*(i+.5)/n)*Math.PI/180;return C(Math.round(cx+(r+6)*Math.cos(a)),Math.round(cy+(r+6)*Math.sin(a)),3,'rb')})).join('');
-const G=(k,body,i=0)=>`<g class="org${ONLY.plant.includes(k)?' p-only':''}${ONLY.animal.includes(k)?' a-only':''}" data-k="${k}" tabindex="0" role="button" aria-label="${O[k][0]}"><g class="drift" style="--dl:${-i*1.3}s">${body}</g></g>`;
+// Invisible click zone (stroke width in drawing units) drawn under each organelle so near-misses still count; none for the cytosol background
+const HW={membrane:14,wall:30,nucleus:14,nucleolus:8,rer:18,ser:22,golgi:22,vesicle:22,mito:28,chloro:26,lyso:22,perox:26,centro:26,ribo:18,vacuole:14,cyto:14};
+// Open curves and outlines only count near their line, not the area they enclose
+const EDGE=['membrane','wall','cyto','rer','ser','golgi'];
+const G=(k,body,i=0)=>`<g class="org${ONLY.plant.includes(k)?' p-only':''}${ONLY.animal.includes(k)?' a-only':''}" data-k="${k}" tabindex="0" role="button" aria-label="${O[k][0]}"><g class="drift" style="--dl:${-i*1.3}s">${HW[k]?`<g class="halo${EDGE.includes(k)?' edge':''}" style="--hw:${HW[k]}px" aria-hidden="true">${body}</g>`:''}${body}</g></g>`;
 const blob='M120,300 C110,150 260,70 450,75 C640,80 800,140 790,300 C780,470 640,535 450,530 C250,525 130,450 120,300Z';
 
 function svg(){return `<svg class="cell-svg" viewBox="0 0 900 600" aria-label="Diagram of a eukaryotic cell">
