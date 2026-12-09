@@ -164,6 +164,45 @@ a.tile:hover .sym{animation:wobble .5s}
 [data-sub=biol150] .btn{border-radius:99px}
 [data-sub=biol150] .legend span{border-radius:99px}
 [data-sub=biol150] .learn li,[data-sub=biol150] .ds,[data-sub=biol150] .deep{border-radius:18px}
+.cell-procs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.cell-proc{font:600 13px Inter,system-ui,sans-serif;border:1px solid #ff8fc455;background:#ff5fa214;color:#ffd6ea;border-radius:99px;padding:7px 14px;cursor:pointer;transition:background .25s,transform .2s,box-shadow .25s}
+.cell-proc span{font-size:10px;margin-inline-end:4px}.cell-proc:hover{transform:translateY(-2px);background:#ff5fa233}
+.cell-proc.on{background:linear-gradient(135deg,#ff5fa2,#b46cff);color:#fff;border-color:transparent;box-shadow:0 4px 16px #ff5fa266}.cell-proc.on span{display:inline-block;animation:cpulse 1s ease-in-out infinite}
+@keyframes cpulse{50%{opacity:.3}}
+.trav circle{fill:#ff2d8a;stroke:#fff;stroke-width:3;filter:url(#glow)}
+.trav text{font:700 19px Inter,system-ui,sans-serif;fill:#2a0f22;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round}
+.trav.hop circle{animation:tpop .5s ease-out}@keyframes tpop{40%{r:15}}
+.cell-svg .org.lit{filter:url(#glow) brightness(1.15)}
+.cell-svg.tracing .org:not(.lit):not([data-k=cytosol]):not([data-k=membrane]):not([data-k=wall]){opacity:.45}
+.cell-steps{position:absolute;left:0;right:0;bottom:14px;display:flex;justify-content:center;gap:7px;pointer-events:none}
+.cell-steps i{width:9px;height:9px;border-radius:50%;background:#3a184066;transition:background .3s,transform .3s}
+.cell-steps i.done{background:#c2367a99}.cell-steps i.now{background:#ff2d8a;transform:scale(1.5)}
+.cellband.inch{border-radius:26px;padding:clamp(16px,3vw,28px);margin:28px 0}
+.cellx.full{margin:0}
+/* Biology chapter tree: units are branches, chapters are leaves */
+.tree{position:relative;display:grid;grid-template-columns:1fr 46px 1fr;gap:6px 0;padding:10px 0 40px;margin-top:6px}
+.trunk{grid-column:2;grid-row:1/-1;justify-self:center;width:30px;border-radius:14px 14px 4px 4px;background:linear-gradient(90deg,#4a2b1a,#7a4a2a 40%,#5a3520 70%,#3a2014);box-shadow:inset -4px 0 0 #0003;transform-origin:bottom;animation:tgrow 1s cubic-bezier(.2,.8,.2,1) backwards}
+.soil{grid-column:1/-1;height:18px;margin-top:-8px;border-radius:50%;background:radial-gradient(closest-side,#5a3520aa,transparent)}
+.branch{position:relative;display:flex;flex-direction:column;gap:8px;padding:6px 0 18px}
+.branch.l{grid-column:1;align-items:flex-end;text-align:end}.branch.r{grid-column:3;align-items:flex-start}
+.bud{font:600 clamp(16px,1.8vw,20px)/1.2 Fraunces,Georgia,serif;color:#fff;margin:0;padding:0 14px}
+.bud span{display:block;font:600 11px/1.4 Inter,sans-serif;text-transform:uppercase;letter-spacing:.14em;color:var(--c)}
+.twig{position:absolute;bottom:22px;height:10px;width:calc(100% + 8px);border-radius:6px;background:linear-gradient(90deg,#5a3520,#7a4a2a);transform-origin:var(--o);animation:twig .8s cubic-bezier(.2,.8,.2,1) calc(.4s + var(--b)*.15s) backwards}
+.branch.l .twig{right:-8px;--o:right;clip-path:polygon(0 35%,100% 0,100% 100%,0 65%)}.branch.r .twig{left:-8px;--o:left;clip-path:polygon(0 0,100% 35%,100% 65%,0 100%)}
+.leaves{position:relative;display:flex;flex-wrap:wrap;gap:12px 10px;padding:0 14px 16px;z-index:1}
+.branch.l .leaves{justify-content:flex-end}
+.tile.leaf{width:clamp(136px,13vw,162px);min-height:142px;padding:14px 18px 16px;border-radius:6px 58% 6px 58%;box-shadow:inset -6px -6px 0 #0000000f,0 6px 14px #0004;
+  transform-origin:bottom left;animation:leafin .7s cubic-bezier(.3,1.5,.5,1) calc(.7s + var(--b)*.15s + var(--j)*.08s) backwards;transition:transform .35s cubic-bezier(.3,1.5,.5,1)}
+.branch.l .tile.leaf{border-radius:58% 6px 58% 6px;transform-origin:bottom right}.tile.leaf .st{top:auto;bottom:22px;right:auto;left:18px;font-size:11px}.branch.l .tile.leaf .st{left:auto;right:18px}.tile.leaf .bar{margin:6px 10px 0}
+.tile.leaf::before{content:"";position:absolute;left:14%;right:14%;top:50%;height:2px;background:#0000001f;transform:rotate(-38deg);pointer-events:none}
+.branch.l .tile.leaf::before{transform:rotate(38deg)}
+.tile.leaf .sym{font-size:clamp(26px,2.6vw,34px)}.tile.leaf .nm{font-size:12px}
+.tile.leaf:hover,.tile.leaf:focus-visible{transform:rotate(-5deg) scale(1.05)}.branch.l .tile.leaf:hover,.branch.l .tile.leaf:focus-visible{transform:rotate(5deg) scale(1.05)}
+.branch:nth-child(odd) .tile.leaf:nth-child(3n+2){animation-name:leafin2}
+@keyframes leafin{from{opacity:0;transform:scale(.2) rotate(-25deg)}}@keyframes leafin2{from{opacity:0;transform:scale(.2) rotate(25deg)}}
+@keyframes tgrow{from{transform:scaleY(0)}}@keyframes twig{from{transform:scaleX(0)}}
+@media (max-width:700px){.tree{grid-template-columns:30px 1fr}.trunk{grid-column:1;width:18px}.branch.l,.branch.r{grid-column:2;align-items:flex-start;text-align:start}.branch.l .twig{left:-8px;right:auto;--o:left;clip-path:polygon(0 0,100% 35%,100% 65%,0 100%)}.branch.l .leaves{justify-content:flex-start}.branch.l .tile.leaf{border-radius:6px 58% 6px 58%}}
+@media (prefers-reduced-motion:reduce){.trunk,.twig,.tile.leaf,.trav.hop circle,.cell-proc.on span{animation:none!important}}
 .cellband{background:radial-gradient(120% 90% at 20% 0%,#2a1638 0%,#120a1c 60%,#0b0712 100%);color:#f3e9f7}
 .cell-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:14px;margin-bottom:18px}
 .cell-kicker{font:italic 15px/1 Georgia,'Times New Roman',serif;color:#ff8fc4;margin:0 0 6px;letter-spacing:.04em}
@@ -182,7 +221,7 @@ a.tile:hover .sym{animation:wobble .5s}
 .cell-svg .org:hover,.cell-svg .org:focus-visible,.cell-svg .org.lit{filter:url(#glow)}
 .cell-stage.picked .cell-svg .org:not(.sel):not([data-k=cytosol]):not([data-k=membrane]){opacity:.28}
 .cell-svg .org.sel{filter:url(#glow)}
-.cell-stage.animal .p-only,.cell-stage.plant .a-only{opacity:0;pointer-events:none}
+.cell-stage.animal .cell-svg .org.p-only,.cell-stage.plant .cell-svg .org.a-only{opacity:0!important;pointer-events:none}
 .cell-stage.animal .p-shape,.cell-stage.plant .a-shape{opacity:0}
 .cell-svg .a-shape,.cell-svg .p-shape{transition:opacity .7s}
 .cell-svg .drift{animation:cdrift 9s ease-in-out infinite alternate;animation-delay:var(--dl);transform-box:fill-box;transform-origin:center}
@@ -448,8 +487,8 @@ function subject(){const s=sub,nm=missIn(s).length;
   ${SUB.length>1?'<a class="back" href="#">← All subjects</a>':''}
   <div class="herohead"><div><h1>${s.name}</h1><p>${s.course?s.course+'. ':''}Pick a chapter tile to study it seven ways, or test yourself across all of them. Rank: <b>${rank()}</b>.</p></div>
   <div class="acts">${s.exams?`<a class="btn" href="#${s.id}-exams">Mock exams</a>`:''}<button class="btn${s.exams?' alt':''}" data-go="mix">Mixed quiz</button><button class="btn alt" data-go="speed">60-second speed round${S.speed[s.id]?' · best '+S.speed[s.id]:''}</button><button class="btn alt" data-go="review" ${nm?'':'disabled'}>Fix mistakes (${nm})</button>${(g=>g?`<button class="btn alt" data-go="gauntlet">Resume the Gauntlet · ${g.i}/${g.ids.length}</button><button class="btn alt" data-go="gnew">Restart</button>`:`<button class="btn alt" data-go="gauntlet">The Gauntlet · all ${s.ALL.length} questions</button>`)(S.gnt[s.id])}</div></div>
-  <nav class="table" aria-label="Chapters">${s.ch.map((_,i)=>tile(s,i,1)).join('')}</nav>
-  <div class="legend">${s.units.map(u=>`<span style="--c:${u[1]}">${u[0]}</span>`).join('')}</div>
+  ${s.id==='biol150'&&window.CELL?CELL.tree(s,tile):`<nav class="table" aria-label="Chapters">${s.ch.map((_,i)=>tile(s,i,1)).join('')}</nav>
+  <div class="legend">${s.units.map(u=>`<span style="--c:${u[1]}">${u[0]}</span>`).join('')}</div>`}
   </div></section>${s.id==='chem130'&&window.PTABLE?PTABLE.html():''}${s.id==='biol150'&&window.CELL?CELL.html():''}${howBand()}`}
 
 let sub=SUB[0],cur=0,tab='learn',fc=null,tp=null,mt=null,run=null,timer=0;
@@ -479,7 +518,7 @@ const bolds=()=>[...new Set(C().L.flatMap(l=>[...l.matchAll(/<b>(.*?)<\/b>/g)].m
 function intro(h,p,why,btn,dis){return `<div class="narrow"><h2>${h}</h2><p>${p}</p><p class="why">${why}</p><div class="row"><button class="btn" ${btn} ${dis?'disabled':''}>Start</button></div></div>`}
 function pane(){const c=C(),p=$('#pane'),rd=S.read[sub.id+':'+cur];
   if(tab==='learn')p.innerHTML=`${c.D?`<div class="lhead"><h2>Key points</h2><a class="btn alt ink" href="#d-0" data-jump="d-0">Jump to in-depth notes ↓</a></div>`:''}<ol class="learn">${c.L.map((x,i)=>`<li style="--i:${i}">${eqChips(x,c.EQ)}</li>`).join('')}</ol>
-    ${c.D?`<div class="deep"><h2 id="d-0" tabindex="-1">In depth</h2><nav class="toc" aria-label="Sections">${c.D.map((d,i)=>`<a href="#d-${i+1}" data-jump="d-${i+1}">${i+1}. ${d[0]}</a>`).join('')}</nav>${TTS?`<div class="ttsset"><label>Read-aloud voice <select id="ttsv"></select></label><label>Speed <select id="ttsr">${[.8,.9,1,1.1,1.25,1.5].map(r=>`<option value="${r}" ${r===(TP.r||1)?'selected':''}>${r}×</option>`).join('')}</select></label></div>`:''}${c.D.map((d,i)=>`<section class="ds" id="d-${i+1}" tabindex="-1"><h3><span>${i+1}</span>${d[0]}${TTS?`<button class="say" data-say="d-${i+1}" aria-pressed="false">▶ Listen</button>`:''}</h3>${md(d[1])}${d[2]?`<div class="figs">${d[2].map(fig).join('')}</div>`:''}</section>`).join('')}</div>`:''}<div class="row">${rd?`<span class="note">Lesson complete.</span><button class="btn" data-tab="cards">Practice flashcards</button>`:`<button class="btn" data-act="read">I've read this (+25 XP)</button>`}<button class="btn alt ink" data-tab="quiz">Jump to quiz</button></div>`;
+    ${sub.id==='biol150'&&window.CELL?CELL.forChapter(cur):''}${c.D?`<div class="deep"><h2 id="d-0" tabindex="-1">In depth</h2><nav class="toc" aria-label="Sections">${c.D.map((d,i)=>`<a href="#d-${i+1}" data-jump="d-${i+1}">${i+1}. ${d[0]}</a>`).join('')}</nav>${TTS?`<div class="ttsset"><label>Read-aloud voice <select id="ttsv"></select></label><label>Speed <select id="ttsr">${[.8,.9,1,1.1,1.25,1.5].map(r=>`<option value="${r}" ${r===(TP.r||1)?'selected':''}>${r}×</option>`).join('')}</select></label></div>`:''}${c.D.map((d,i)=>`<section class="ds" id="d-${i+1}" tabindex="-1"><h3><span>${i+1}</span>${d[0]}${TTS?`<button class="say" data-say="d-${i+1}" aria-pressed="false">▶ Listen</button>`:''}</h3>${md(d[1])}${d[2]?`<div class="figs">${d[2].map(fig).join('')}</div>`:''}</section>`).join('')}</div>`:''}<div class="row">${rd?`<span class="note">Lesson complete.</span><button class="btn" data-tab="cards">Practice flashcards</button>`:`<button class="btn" data-act="read">I've read this (+25 XP)</button>`}<button class="btn alt ink" data-tab="quiz">Jump to quiz</button></div>`;
   if(tab==='learn'&&TTS)ttsFill();
   if(tab==='cards'){if(!fc)fc={deck:shuf(c.T.map((_,i)=>i)).sort((a,b)=>!!S.known[tid(a)]-!!S.known[tid(b)]),i:0,f:false};
     const kn=c.T.filter((_,i)=>S.known[tid(i)]).length;

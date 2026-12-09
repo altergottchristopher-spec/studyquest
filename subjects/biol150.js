@@ -1,7 +1,7 @@
 // BIOL 150, chapters 1–17 of the course textbook (Brooker et al., Biology, McGraw Hill). Chapters 10–17 are in biol150-more.js.
 // Written in our own words from the chapters' sections and key-concept summaries. Same format as subjects/_template.js.
 SUBJECTS.push({id:'biol150',name:'Biology',course:'BIOL 150 · Biology (Brooker) · Chapters 1–17',
-units:[['Science & chemistry of life','#c9e7b8'],['Cells','#f6c1d6'],['Energy & metabolism','#ffd3a6'],['DNA & gene expression','#d9c3f2'],['Cell division & inheritance','#b8e0dc']],
+units:[['Science & chemistry of life','#b9dd8f'],['Cells','#8fd19e'],['Energy & metabolism','#f1d36b'],['DNA & gene expression','#f2a86f'],['Cell division & inheritance','#e98a86']],
 ch:[
 
 {t:"An Introduction to Biology",s:"Bi",u:0,
