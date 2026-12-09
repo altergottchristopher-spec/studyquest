@@ -138,6 +138,7 @@ a.tile:hover .sym{animation:wobble .5s}
 .toc{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 8px}.toc a{padding:6px 12px;border-radius:99px;background:var(--card);border:1px solid var(--line);text-decoration:none;font-size:14px}.toc a:hover{border-color:var(--ink)}
 .ds{margin-top:36px;scroll-margin-top:80px}.ds:focus,.deep>h2:focus{outline:none}
 .ds h3{display:flex;gap:12px;align-items:center;font-size:clamp(19px,2.2vw,23px);margin-bottom:10px}
+.ttsset{display:flex;flex-wrap:wrap;gap:8px 18px;margin:4px 0 18px;font-size:.9em}.ttsset select{margin-left:6px;max-width:240px;padding:4px 6px;border-radius:8px;font:inherit;background:var(--card);color:inherit;border:1px solid var(--line)}
 .say{margin-left:auto;min-height:36px;padding:4px 14px;border-radius:99px;border:2px solid var(--c);background:transparent;color:var(--ink);font:600 14px inherit;flex:none}
 .say[aria-pressed=true]{background:var(--c);color:var(--tink)}
 .ds h3 span{flex:none;width:32px;height:32px;border-radius:9px;background:var(--c);color:var(--tink);font-size:16px;display:grid;place-items:center}
@@ -384,7 +385,8 @@ const bolds=()=>[...new Set(C().L.flatMap(l=>[...l.matchAll(/<b>(.*?)<\/b>/g)].m
 function intro(h,p,why,btn,dis){return `<div class="narrow"><h2>${h}</h2><p>${p}</p><p class="why">${why}</p><div class="row"><button class="btn" ${btn} ${dis?'disabled':''}>Start</button></div></div>`}
 function pane(){const c=C(),p=$('#pane'),rd=S.read[sub.id+':'+cur];
   if(tab==='learn')p.innerHTML=`${c.D?`<div class="lhead"><h2>Key points</h2><a class="btn alt ink" href="#d-0" data-jump="d-0">Jump to in-depth notes ↓</a></div>`:''}<ol class="learn">${c.L.map((x,i)=>`<li style="--i:${i}">${eqChips(x,c.EQ)}</li>`).join('')}</ol>
-    ${c.D?`<div class="deep"><h2 id="d-0" tabindex="-1">In depth</h2><nav class="toc" aria-label="Sections">${c.D.map((d,i)=>`<a href="#d-${i+1}" data-jump="d-${i+1}">${i+1}. ${d[0]}</a>`).join('')}</nav>${c.D.map((d,i)=>`<section class="ds" id="d-${i+1}" tabindex="-1"><h3><span>${i+1}</span>${d[0]}${TTS?`<button class="say" data-say="d-${i+1}" aria-pressed="false">▶ Listen</button>`:''}</h3>${md(d[1])}${d[2]?`<div class="figs">${d[2].map(fig).join('')}</div>`:''}</section>`).join('')}</div>`:''}<div class="row">${rd?`<span class="note">Lesson complete.</span><button class="btn" data-tab="cards">Practice flashcards</button>`:`<button class="btn" data-act="read">I've read this (+25 XP)</button>`}<button class="btn alt ink" data-tab="quiz">Jump to quiz</button></div>`;
+    ${c.D?`<div class="deep"><h2 id="d-0" tabindex="-1">In depth</h2><nav class="toc" aria-label="Sections">${c.D.map((d,i)=>`<a href="#d-${i+1}" data-jump="d-${i+1}">${i+1}. ${d[0]}</a>`).join('')}</nav>${TTS?`<div class="ttsset"><label>Read-aloud voice <select id="ttsv"></select></label><label>Speed <select id="ttsr">${[.8,.9,1,1.1,1.25,1.5].map(r=>`<option value="${r}" ${r===(TP.r||1)?'selected':''}>${r}×</option>`).join('')}</select></label></div>`:''}${c.D.map((d,i)=>`<section class="ds" id="d-${i+1}" tabindex="-1"><h3><span>${i+1}</span>${d[0]}${TTS?`<button class="say" data-say="d-${i+1}" aria-pressed="false">▶ Listen</button>`:''}</h3>${md(d[1])}${d[2]?`<div class="figs">${d[2].map(fig).join('')}</div>`:''}</section>`).join('')}</div>`:''}<div class="row">${rd?`<span class="note">Lesson complete.</span><button class="btn" data-tab="cards">Practice flashcards</button>`:`<button class="btn" data-act="read">I've read this (+25 XP)</button>`}<button class="btn alt ink" data-tab="quiz">Jump to quiz</button></div>`;
+  if(tab==='learn'&&TTS)ttsFill();
   if(tab==='cards'){if(!fc)fc={deck:shuf(c.T.map((_,i)=>i)).sort((a,b)=>!!S.known[tid(a)]-!!S.known[tid(b)]),i:0,f:false};
     const kn=c.T.filter((_,i)=>S.known[tid(i)]).length;
     if(fc.i>=fc.deck.length){p.innerHTML=`<div class="narrow"><h2>Deck finished</h2><p>You know ${kn} of ${c.T.length} terms.</p><div class="row"><button class="btn" data-act="redeck">Go again</button><button class="btn alt ink" data-tab="type">Test recall: Type it</button></div></div>`;return}
@@ -590,18 +592,30 @@ function swipe(dir,then){if(busy)return;const a=anim($('.card'),[{transform:'non
 
 const sb=$('#snd'),sndUI=()=>{sb.textContent=S.snd?'Sound on':'Sound off';sb.setAttribute('aria-pressed',S.snd)};
 sb.addEventListener('click',()=>{S.snd=!S.snd;save();sndUI();sfx.tap()});
-// Read aloud: the browser's own speech synthesis, one utterance per sentence (Chrome cuts off long single utterances).
-const TTS='speechSynthesis' in window,SAYW={'→':' gives ','⇌':' is in equilibrium with ','×':' times ','−':' minus ','÷':' divided by ','√':' square root of ','Δ':' delta ','≈':' approximately ','≥':' at least ','≤':' at most ','½':' one half ','Σ':' sum of ','·':' '};
+// Read aloud: the browser's own speech synthesis. Uses the most natural English voice the device has; voice and speed are saved per device.
+const TTS='speechSynthesis' in window,TK='studyquest-tts',SAYW={'→':' gives ','⇌':' is in equilibrium with ','×':' times ','−':' minus ','÷':' divided by ','√':' square root of ','Δ':' delta ','≈':' approximately ','≥':' at least ','≤':' at most ','½':' one half ','Σ':' sum of ','·':' ','λ':' lambda ','ν':' nu ','π':' pi ','σ':' sigma ','°':' degrees '};
+const SAYU=[[/\bmol\/L\b/g,'moles per liter'],[/\bg\/mol\b/g,'grams per mole'],[/\/mol\b/g,' per mole'],[/\bkJ\b/g,'kilojoules'],[/°C\b/g,' degrees Celsius'],[/°F\b/g,' degrees Fahrenheit'],
+  [/\batm\b/g,'atmospheres'],[/\bnm\b/g,'nanometers'],[/\bmL\b/g,'milliliters'],[/ = /g,' equals '],[/ Hz/g,' hertz'],[/\be\.g\./g,'for example'],[/\bi\.e\./g,'that is']];
+let TP={};try{TP=JSON.parse(localStorage.getItem(TK))||{}}catch(e){}
+const enV=()=>TTS?speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang)):[];
+// Natural/neural voices (Edge, Safari) sound far better than the default robotic ones, so they rank first
+const vScore=v=>(/natural/i.test(v.name)?100:0)+(/neural|premium|enhanced/i.test(v.name)?60:0)+(/google/i.test(v.name)?40:0)+(/samantha|aria|jenny|ava|daniel/i.test(v.name)?20:0)+(v.lang==='en-US'?5:0);
+const pickVoice=()=>{const l=enV();return l.find(v=>v.name===TP.v)||l.sort((a,b)=>vScore(b)-vScore(a))[0]||null};
+function ttsFill(){const sel=$('#ttsv');if(!sel)return;const v=pickVoice(),l=enV().sort((a,b)=>vScore(b)-vScore(a));
+  sel.innerHTML=l.length?l.map(x=>`<option ${x===v?'selected':''}>${esc(x.name)}</option>`).join(''):'<option>Default voice</option>'}
+if(TTS)speechSynthesis.addEventListener('voiceschanged',ttsFill);
+app.addEventListener('change',e=>{if(e.target.id!=='ttsv'&&e.target.id!=='ttsr')return;TP={v:$('#ttsv').value,r:+$('#ttsr').value};try{localStorage.setItem(TK,JSON.stringify(TP))}catch(e){}sayStop()});
 const sayText=el=>{const c=el.cloneNode(true);c.querySelectorAll('.say,h3 span,.fig .cr').forEach(x=>x.remove());
   c.querySelectorAll('.fr').forEach(f=>f.replaceWith(' '+f.children[0].textContent+' over '+f.children[1].textContent+' '));
   c.querySelectorAll('sup').forEach(s=>s.replaceWith(/^[−+-]?\d+$/.test(s.textContent)?' to the '+s.textContent+' ':s.textContent));
   c.querySelectorAll('p,li,div,h3').forEach(b=>b.append('. '));
-  return c.textContent.replace(/[→⇌×−÷√Δ≈≥≤½Σ·]/g,m=>SAYW[m]).replace(/\s+/g,' ').replace(/(\.\s*){2,}/g,'. ').trim()};
+  return SAYU.reduce((t,[a,b])=>t.replace(a,b),c.textContent).replace(/[→⇌×−÷√Δ≈≥≤½Σ·λνπσ°]/g,m=>SAYW[m]).replace(/\s+/g,' ').replace(/(\.\s*){2,}/g,'. ').trim()};
 console.assert((()=>{const d=document.createElement('div');d.innerHTML='<p>a → b<span class="fr"><span>1</span><span>2</span></span></p>';return sayText(d)==='a gives b 1 over 2 .'})(),'sayText self-check');
 function sayStop(){if(!TTS)return;speechSynthesis.cancel();$$('.say[aria-pressed=true]').forEach(b=>{b.setAttribute('aria-pressed','false');b.textContent='▶ Listen'})}
 app.addEventListener('click',e=>{const b=e.target.closest('.say');if(!b)return;const on=b.getAttribute('aria-pressed')==='true';sayStop();if(on)return;
   const parts=sayText(document.getElementById(b.dataset.say)).match(/.+?(?:[.!?](?=\s|$)|$)/g)||[]; // a period inside 0.693 is not a sentence end
-  parts.forEach((t,i)=>{const u=new SpeechSynthesisUtterance(t);if(i===parts.length-1)u.onend=()=>{if(b.getAttribute('aria-pressed')==='true')sayStop()};speechSynthesis.speak(u)});
+  const ch=parts.reduce((a,t)=>{if(a.length&&(a[a.length-1]+t).length<=200)a[a.length-1]+=' '+t;else a.push(t);return a},[]),v=pickVoice();
+  ch.forEach((t,i)=>{const u=new SpeechSynthesisUtterance(t);u.rate=TP.r||1;if(v){u.voice=v;u.lang=v.lang}if(i===ch.length-1)u.onend=()=>{if(b.getAttribute('aria-pressed')==='true')sayStop()};speechSynthesis.speak(u)});
   b.setAttribute('aria-pressed','true');b.textContent='■ Stop'});
 
 // Accounts UI
