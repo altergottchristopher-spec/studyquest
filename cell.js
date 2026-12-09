@@ -166,12 +166,15 @@ function act(ev){const root=ev.target.closest?.('.cellx');if(!root)return;const 
 document.addEventListener('click',act);
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest?.('.cellx .org')){e.preventDefault();act(e)}});
 
+// [1,2,3,5,6] → "1–3, 5, 6": runs of three or more become a range
+const runs=A=>{const out=[];for(let i=0;i<A.length;){let j=i;while(A[j+1]===A[j]+1)j++;out.push(j-i>=2?A[i]+'–'+A[j]:A.slice(i,j+1).join(', '));i=j+1}return out.join(', ')};
+console.assert(runs([1,2,3])==='1–3'&&runs([4,5,9,10])==='4, 5, 9, 10'&&runs([16,17])==='16, 17'&&runs([1,2,3,5])==='1–3, 5','runs() self-check');
 // Chapter tiles as leaves on a tree: one branch per unit, roots (unit 1) at the bottom, crown at the top.
-function tree(s,tile){const n=s.units.length;return `<nav class="tree" aria-label="Chapters" style="grid-template-rows:repeat(${n},auto) auto"><div class="trunk" aria-hidden="true" style="grid-row:1/${n+1}"></div>
-  ${s.units.map((u,ui)=>{const chs=s.ch.map((c,i)=>[c,i]).filter(([c])=>c.u===ui);return `<section class="branch ${ui%2?'r':'l'}" style="--c:${u[1]};--b:${ui};grid-row:${n-ui}">
-   <h3 class="bud"><span>${ui===0?'Roots':ui===n-1?'Crown':'Branch '+ui}</span>${u[0]}</h3><div class="twig" aria-hidden="true"></div>
+function tree(s,tile){const n=s.units.length;return `<nav class="tree" aria-label="Chapters" style="grid-template-rows:repeat(${n+1},auto) auto"><div class="trunk" aria-hidden="true" style="grid-row:1/${n+2}"></div>
+  ${s.units.map((u,ui)=>{const chs=s.ch.map((c,i)=>[c,i]).filter(([c])=>c.u===ui);return `<section class="branch ${ui%2?'r':'l'}" style="--c:${u[1]};--b:${ui};grid-row:${n-ui}/span 2">
+   <h3 class="bud"><span>${ui===0?'Roots':ui===n-1?'Crown':'Branch '+ui} · ${chs.length>1?"Chapters":"Chapter"} ${runs(chs.map(([,i])=>i+1))}</span>${u[0]}</h3><div class="twig" aria-hidden="true"></div>
    <div class="leaves">${chs.map(([,i],j)=>tile(s,i,1).replace('class="tile"','class="tile leaf"').replace('style="--c:','style="--j:'+j+';--c:')).join('')}</div></section>`}).join('')}
-  <div class="soil" aria-hidden="true" style="grid-row:${n+1}"></div></nav>`}
+  <div class="soil" aria-hidden="true" style="grid-row:${n+2}"></div></nav>`}
 
 console.assert(Object.values(O).every(v=>v.length===4)&&Object.values(P).every(p=>p.steps.every(x=>O[x[0]]&&x[1].length===2)),'cell data self-check');
 window.CELL={html,forChapter,tree};

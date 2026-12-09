@@ -179,29 +179,38 @@ a.tile:hover .sym{animation:wobble .5s}
 .cell-steps i.done{background:#c2367a99}.cell-steps i.now{background:#ff2d8a;transform:scale(1.5)}
 .cellband.inch{border-radius:26px;padding:clamp(16px,3vw,28px);margin:28px 0}
 .cellx.full{margin:0}
-/* Biology chapter tree: units are branches, chapters are leaves */
-.tree{position:relative;display:grid;grid-template-columns:1fr 46px 1fr;gap:6px 0;padding:10px 0 40px;margin-top:6px}
-.trunk{grid-column:2;grid-row:1/-1;justify-self:center;width:30px;border-radius:14px 14px 4px 4px;background:linear-gradient(90deg,#4a2b1a,#7a4a2a 40%,#5a3520 70%,#3a2014);box-shadow:inset -4px 0 0 #0003;transform-origin:bottom;animation:tgrow 1s cubic-bezier(.2,.8,.2,1) backwards}
+/* Biology chapter tree: units are branches (staggered left/right of the trunk), chapters are leaf cards */
+.tree{position:relative;display:grid;grid-template-columns:1fr 46px 1fr;gap:0;padding:10px 0 30px;margin-top:6px}
+.trunk{grid-column:2;justify-self:center;width:30px;border-radius:14px 14px 4px 4px;background:linear-gradient(90deg,#4a2b1a,#7a4a2a 40%,#5a3520 70%,#3a2014);box-shadow:inset -4px 0 0 #0003;transform-origin:bottom;animation:tgrow 1s cubic-bezier(.2,.8,.2,1) backwards}
 .soil{grid-column:1/-1;height:18px;margin-top:-8px;border-radius:50%;background:radial-gradient(closest-side,#5a3520aa,transparent)}
-.branch{position:relative;display:flex;flex-direction:column;gap:8px;padding:6px 0 18px}
-.branch.l{grid-column:1;align-items:flex-end;text-align:end}.branch.r{grid-column:3;align-items:flex-start}
-.bud{font:600 clamp(16px,1.8vw,20px)/1.2 Fraunces,Georgia,serif;color:#fff;margin:0;padding:0 14px}
-.bud span{display:block;font:600 11px/1.4 Inter,sans-serif;text-transform:uppercase;letter-spacing:.14em;color:var(--c)}
-.twig{position:absolute;bottom:22px;height:10px;width:calc(100% + 8px);border-radius:6px;background:linear-gradient(90deg,#5a3520,#7a4a2a);transform-origin:var(--o);animation:twig .8s cubic-bezier(.2,.8,.2,1) calc(.4s + var(--b)*.15s) backwards}
+.branch{position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;padding:14px 0 26px}
+.branch.l{grid-column:1;align-items:flex-end}.branch.r{grid-column:3;align-items:flex-start}
+.bud{display:flex;flex-direction:column;margin:0;padding:0 18px;font:600 clamp(18px,1.9vw,22px)/1.2 Fraunces,Georgia,serif;color:#fff}
+.branch.l .bud{align-items:flex-end;text-align:end}
+.bud span{font:700 12px/1.5 Inter,sans-serif;text-transform:uppercase;letter-spacing:.12em;color:var(--c)}
+.twig{position:absolute;bottom:14px;height:10px;width:calc(100% + 8px);border-radius:6px;background:linear-gradient(90deg,#5a3520,#7a4a2a);transform-origin:var(--o);animation:twig .8s cubic-bezier(.2,.8,.2,1) calc(.4s + var(--b)*.15s) backwards}
 .branch.l .twig{right:-8px;--o:right;clip-path:polygon(0 35%,100% 0,100% 100%,0 65%)}.branch.r .twig{left:-8px;--o:left;clip-path:polygon(0 0,100% 35%,100% 65%,0 100%)}
-.leaves{position:relative;display:flex;flex-wrap:wrap;gap:12px 10px;padding:0 14px 16px;z-index:1}
+.leaves{position:relative;display:flex;flex-wrap:wrap;gap:12px;padding:0 18px 12px;z-index:1}
 .branch.l .leaves{justify-content:flex-end}
-.tile.leaf{width:clamp(136px,13vw,162px);min-height:142px;padding:14px 18px 16px;border-radius:6px 58% 6px 58%;box-shadow:inset -6px -6px 0 #0000000f,0 6px 14px #0004;
-  transform-origin:bottom left;animation:leafin .7s cubic-bezier(.3,1.5,.5,1) calc(.7s + var(--b)*.15s + var(--j)*.08s) backwards;transition:transform .35s cubic-bezier(.3,1.5,.5,1)}
-.branch.l .tile.leaf{border-radius:58% 6px 58% 6px;transform-origin:bottom right}.tile.leaf .st{top:auto;bottom:22px;right:auto;left:18px;font-size:11px}.branch.l .tile.leaf .st{left:auto;right:18px}.tile.leaf .bar{margin:6px 10px 0}
-.tile.leaf::before{content:"";position:absolute;left:14%;right:14%;top:50%;height:2px;background:#0000001f;transform:rotate(-38deg);pointer-events:none}
-.branch.l .tile.leaf::before{transform:rotate(38deg)}
-.tile.leaf .sym{font-size:clamp(26px,2.6vw,34px)}.tile.leaf .nm{font-size:12px}
-.tile.leaf:hover,.tile.leaf:focus-visible{transform:rotate(-5deg) scale(1.05)}.branch.l .tile.leaf:hover,.branch.l .tile.leaf:focus-visible{transform:rotate(5deg) scale(1.05)}
-.branch:nth-child(odd) .tile.leaf:nth-child(3n+2){animation-name:leafin2}
-@keyframes leafin{from{opacity:0;transform:scale(.2) rotate(-25deg)}}@keyframes leafin2{from{opacity:0;transform:scale(.2) rotate(25deg)}}
+.tile.leaf{display:grid;grid-template-columns:auto 1fr;grid-template-areas:"sym no" "sym nm" "bar bar";column-gap:12px;align-items:start;text-align:start;
+  width:min(250px,100%);min-height:0;padding:12px 16px 12px 14px;border-radius:6px 36px 6px 36px;box-shadow:inset 0 -4px 0 #0000001a,0 6px 16px #0005;
+  transform-origin:bottom left;animation:leafin .6s cubic-bezier(.3,1.4,.5,1) calc(.7s + var(--b)*.15s + var(--j)*.07s) backwards;transition:transform .3s cubic-bezier(.3,1.4,.5,1),box-shadow .3s}
+.branch.l .tile.leaf{border-radius:36px 6px 36px 6px;transform-origin:bottom right}
+.tile.leaf::after{content:"";position:absolute;bottom:-9px;left:18px;width:4px;height:14px;border-radius:2px;background:#6a3f24}
+.branch.l .tile.leaf::after{left:auto;right:18px}
+.tile.leaf .sym{grid-area:sym;font-size:34px;margin:0;align-self:center}
+.tile.leaf .no{grid-area:no;font-size:12px;opacity:.75}
+.tile.leaf .nm{grid-area:nm;font-size:14px;font-weight:600;line-height:1.3}
+.tile.leaf .st{top:10px;right:14px;bottom:auto;left:auto;font-size:12px}
+.branch.l .tile.leaf .st{right:16px}
+.tile.leaf .bar{grid-area:bar;margin:10px 0 0}
+.tile.leaf:hover,.tile.leaf:focus-visible{transform:translateY(-3px) rotate(-1.5deg);box-shadow:inset 0 -4px 0 #0000001a,0 10px 22px #0006}
+.branch.l .tile.leaf:hover,.branch.l .tile.leaf:focus-visible{transform:translateY(-3px) rotate(1.5deg)}
+@keyframes leafin{from{opacity:0;transform:scale(.3) rotate(-14deg)}}@keyframes leafin2{from{opacity:0;transform:scale(.3) rotate(14deg)}}
+.branch.l .tile.leaf{animation-name:leafin2}
 @keyframes tgrow{from{transform:scaleY(0)}}@keyframes twig{from{transform:scaleX(0)}}
-@media (max-width:700px){.tree{grid-template-columns:30px 1fr}.trunk{grid-column:1;width:18px}.branch.l,.branch.r{grid-column:2;align-items:flex-start;text-align:start}.branch.l .twig{left:-8px;right:auto;--o:left;clip-path:polygon(0 0,100% 35%,100% 65%,0 100%)}.branch.l .leaves{justify-content:flex-start}.branch.l .tile.leaf{border-radius:6px 58% 6px 58%}}
+@media (max-width:760px){.tree{grid-template-columns:26px 1fr;grid-template-rows:none!important}.trunk{grid-column:1;width:16px;grid-row:1/99!important}.branch.l,.branch.r{grid-column:2;grid-row:auto!important;align-items:flex-start}.branch.l .bud{align-items:flex-start;text-align:start}
+ .branch.l .twig{left:-8px;right:auto;--o:left;clip-path:polygon(0 0,100% 35%,100% 65%,0 100%)}.branch.l .leaves{justify-content:flex-start}.branch.l .tile.leaf{border-radius:6px 36px 6px 36px}.branch.l .tile.leaf::after{right:auto;left:18px}.soil{display:none}}
 @media (prefers-reduced-motion:reduce){.trunk,.twig,.tile.leaf,.trav.hop circle,.cell-proc.on span{animation:none!important}}
 .cellband{background:radial-gradient(120% 90% at 20% 0%,#2a1638 0%,#120a1c 60%,#0b0712 100%);color:#f3e9f7}
 .cell-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:14px;margin-bottom:18px}
