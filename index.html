@@ -150,6 +150,7 @@ a.tile:hover .sym{animation:wobble .5s}
 .fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 4px;font-size:.92em;line-height:1.3}.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 4px 1px}.fr>span:last-child{padding:1px 4px 0}
 .ex{margin:16px 0;padding:14px 18px;border-radius:12px;border:2px dashed color-mix(in srgb,var(--c) 70%,var(--line))}
 .ex .exq{margin:0}.ex ol{margin:8px 0;padding-inline-start:22px}.ex .exa{margin:6px 0 0;font-weight:600}
+.fig{margin:16px auto;max-width:560px;text-align:center}.fig img{max-width:100%;max-height:340px;border-radius:10px;background:#fff}.fig figcaption{font-size:.9em;margin-top:6px}.figs{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:flex-start}.figs .fig{flex:1 1 240px;margin:8px 0}.fig .cr{display:block;font-size:.8em;opacity:.75}.fig .cr a{color:inherit}
 .tip{padding:10px 14px;border-radius:10px;background:color-mix(in srgb,#f5a524 14%,var(--card));border-inline-start:5px solid #f5a524}
 /* Mock exams */
 a.btn{display:inline-flex;align-items:center;text-decoration:none}
@@ -202,6 +203,7 @@ details.ref{margin-top:28px;padding:12px 16px;border-radius:12px;background:var(
 <script src="subjects/chem130-notes-1.js" charset="utf-8"></script>
 <script src="subjects/chem130-notes-2.js" charset="utf-8"></script>
 <script src="subjects/chem130-eq.js" charset="utf-8"></script>
+<script src="subjects/chem130-img.js" charset="utf-8"></script>
 <script>
 {
 const K='chemquest-v1'; // original key kept so earlier progress still loads
@@ -316,9 +318,11 @@ console.assert(close('Hund rule',"Hund's rule")&&close('molarty','Molarity')&&cl
 
 // Build question pools per subject: written questions + one "which term" question per flashcard
 const SUB=SUBJECTS.map(s=>{const P=s.ch.map((c,ci)=>[
-  ...c.Q.map((q,i)=>({id:s.id+':'+ci+'q'+i,c:ci,q:q[0],ok:q[1],bad:q.slice(2,5),x:q[5]})),
+  ...c.Q.map((q,i)=>({id:s.id+':'+ci+'q'+i,c:ci,q:q[0],ok:q[1],bad:q.slice(2,5),x:q[5],img:c.QI&&c.QI[i]})),
   ...c.T.map((t,i)=>({id:s.id+':'+ci+'t'+i,c:ci,q:'Which term matches: “'+t[1]+'”?',ok:t[0],bad:shuf(c.T.filter((_,j)=>j!==i)).slice(0,3).map(z=>z[0]),x:'<b>'+t[0]+'</b>: '+t[1]}))]);
   return Object.assign(s,{P,ALL:P.flat()})});
+// A figure from Wikimedia Commons with its credit line: f = [file, caption, author, license]
+const fig=f=>`<figure class="fig"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(f[0])}?width=640" alt="${esc(f[1])}" loading="lazy"><figcaption>${f[1]}<span class="cr">Image: <a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(f[0].replace(/ /g,'_'))}" target="_blank" rel="noopener">${esc(f[2])}</a>, ${f[3]}, via Wikimedia Commons</span></figcaption></figure>`;
 const mastery=(s,ci)=>s.P[ci].length?s.P[ci].filter(q=>S.best[q.id]).length/s.P[ci].length:0;
 const subMastery=s=>s.ALL.length?s.ALL.filter(q=>S.best[q.id]).length/s.ALL.length:0;
 const stars=m=>m>=.9?3:m>=.6?2:m>=.3?1:0,starStr=n=>'★'.repeat(n)+'☆'.repeat(3-n);
@@ -380,7 +384,7 @@ const bolds=()=>[...new Set(C().L.flatMap(l=>[...l.matchAll(/<b>(.*?)<\/b>/g)].m
 function intro(h,p,why,btn,dis){return `<div class="narrow"><h2>${h}</h2><p>${p}</p><p class="why">${why}</p><div class="row"><button class="btn" ${btn} ${dis?'disabled':''}>Start</button></div></div>`}
 function pane(){const c=C(),p=$('#pane'),rd=S.read[sub.id+':'+cur];
   if(tab==='learn')p.innerHTML=`${c.D?`<div class="lhead"><h2>Key points</h2><a class="btn alt ink" href="#d-0" data-jump="d-0">Jump to in-depth notes ↓</a></div>`:''}<ol class="learn">${c.L.map((x,i)=>`<li style="--i:${i}">${eqChips(x,c.EQ)}</li>`).join('')}</ol>
-    ${c.D?`<div class="deep"><h2 id="d-0" tabindex="-1">In depth</h2><nav class="toc" aria-label="Sections">${c.D.map((d,i)=>`<a href="#d-${i+1}" data-jump="d-${i+1}">${i+1}. ${d[0]}</a>`).join('')}</nav>${c.D.map((d,i)=>`<section class="ds" id="d-${i+1}" tabindex="-1"><h3><span>${i+1}</span>${d[0]}${TTS?`<button class="say" data-say="d-${i+1}" aria-pressed="false">▶ Listen</button>`:''}</h3>${md(d[1])}</section>`).join('')}</div>`:''}<div class="row">${rd?`<span class="note">Lesson complete.</span><button class="btn" data-tab="cards">Practice flashcards</button>`:`<button class="btn" data-act="read">I've read this (+25 XP)</button>`}<button class="btn alt ink" data-tab="quiz">Jump to quiz</button></div>`;
+    ${c.D?`<div class="deep"><h2 id="d-0" tabindex="-1">In depth</h2><nav class="toc" aria-label="Sections">${c.D.map((d,i)=>`<a href="#d-${i+1}" data-jump="d-${i+1}">${i+1}. ${d[0]}</a>`).join('')}</nav>${c.D.map((d,i)=>`<section class="ds" id="d-${i+1}" tabindex="-1"><h3><span>${i+1}</span>${d[0]}${TTS?`<button class="say" data-say="d-${i+1}" aria-pressed="false">▶ Listen</button>`:''}</h3>${md(d[1])}${d[2]?`<div class="figs">${d[2].map(fig).join('')}</div>`:''}</section>`).join('')}</div>`:''}<div class="row">${rd?`<span class="note">Lesson complete.</span><button class="btn" data-tab="cards">Practice flashcards</button>`:`<button class="btn" data-act="read">I've read this (+25 XP)</button>`}<button class="btn alt ink" data-tab="quiz">Jump to quiz</button></div>`;
   if(tab==='cards'){if(!fc)fc={deck:shuf(c.T.map((_,i)=>i)).sort((a,b)=>!!S.known[tid(a)]-!!S.known[tid(b)]),i:0,f:false};
     const kn=c.T.filter((_,i)=>S.known[tid(i)]).length;
     if(fc.i>=fc.deck.length){p.innerHTML=`<div class="narrow"><h2>Deck finished</h2><p>You know ${kn} of ${c.T.length} terms.</p><div class="row"><button class="btn" data-act="redeck">Go again</button><button class="btn alt ink" data-tab="type">Test recall: Type it</button></div></div>`;return}
@@ -440,7 +444,7 @@ function ask(){const q=run.qs[run.i];run.ans=false;run.ch=q.opts||shuf([q.ok,...
   <span>${sp?`<b id="tm">${Math.ceil((run.end-Date.now())/1000)}s</b> · ${run.score} correct`:`Question ${run.i+1} of ${n}`}</span>
   <span class="sp combo${run.combo>1?' hot':''}">${run.combo>1?'Combo ×'+mult(run.combo)+(run.combo>=5?' · on fire!':''):''}</span></div>
   <div class="prog"><i style="width:${sp?Math.max(0,(run.end-Date.now())/600):100*run.i/n}%"></i></div>
-  <div class="qcard"><p class="qch">${run.mode==='tf'?'True or false · ':run.mode==='gap'?'Fill the gap · ':run.mode==='gauntlet'?'The Gauntlet · ':''}Chapter ${q.c+1} · ${sub.ch[q.c].t}</p><h2 class="${q.long?'long':''}">${q.q}</h2>
+  <div class="qcard"><p class="qch">${run.mode==='tf'?'True or false · ':run.mode==='gap'?'Fill the gap · ':run.mode==='gauntlet'?'The Gauntlet · ':''}Chapter ${q.c+1} · ${sub.ch[q.c].t}</p><h2 class="${q.long?'long':''}">${q.q}</h2>${q.img&&q.img.w==='q'?fig(q.img.f):''}
   <div class="opts${q.opts?' two':''}">${run.ch.map((a,k)=>`<button class="opt" data-k="${k}" style="--i:${k+2}"><kbd>${q.opts?a[0]:k+1}</kbd><span>${a}</span></button>`).join('')}</div>
   <div id="fb"></div></div></div></section>`}
 function answer(k){if(!run||run.ans)return;run.ans=true;const q=run.qs[run.i],ok=run.ch[k]===q.ok;
@@ -450,7 +454,7 @@ function answer(k){if(!run||run.ans)return;run.ans=true;const q=run.qs[run.i],ok
   else{if(run.combo>=3)pop('Combo broken');run.combo=0;if(run.track){S.miss[q.id]=1;save()}sfx.bad()}
   const g=$('.gap');if(g){g.textContent=strip(q.ok);g.style.color='inherit'}
   const last=run.mode!=='speed'&&run.i+1>=run.qs.length;
-  $('#fb').innerHTML=`<div class="fb${ok?'':' no'}"><b>${ok?'Correct!':'Not quite.'}</b>${ok||q.opts?'':` Answer: ${q.ok}`}<p>${q.long?'':q.x||''}</p><div class="row"><button class="btn" data-act="next">${last?'See results':'Next'} (Enter)</button></div></div>`;
+  $('#fb').innerHTML=`<div class="fb${ok?'':' no'}"><b>${ok?'Correct!':'Not quite.'}</b>${ok||q.opts?'':` Answer: ${q.ok}`}<p>${q.long?'':q.x||''}</p>${q.img&&q.img.w==='a'?fig(q.img.f):''}<div class="row"><button class="btn" data-act="next">${last?'See results':'Next'} (Enter)</button></div></div>`;
   if(ok&&run.mode==='speed')setTimeout(()=>{if(run&&run.ans&&run.qs[run.i]===q)next()},550)}
 function next(){if(!run)return;run.i++;if(run.mode==='gauntlet'){S.gnt[sub.id]={ids:run.qs.map(q=>q.id),i:run.i,score:run.score,maxc:run.maxc};save()} // resume point survives Quit and reloads
   if(run.mode==='speed'&&run.i>=run.qs.length)run.i=0;if(run.mode!=='speed'&&run.i>=run.qs.length)return finish();ask()}
@@ -588,7 +592,7 @@ const sb=$('#snd'),sndUI=()=>{sb.textContent=S.snd?'Sound on':'Sound off';sb.set
 sb.addEventListener('click',()=>{S.snd=!S.snd;save();sndUI();sfx.tap()});
 // Read aloud: the browser's own speech synthesis, one utterance per sentence (Chrome cuts off long single utterances).
 const TTS='speechSynthesis' in window,SAYW={'→':' gives ','⇌':' is in equilibrium with ','×':' times ','−':' minus ','÷':' divided by ','√':' square root of ','Δ':' delta ','≈':' approximately ','≥':' at least ','≤':' at most ','½':' one half ','Σ':' sum of ','·':' '};
-const sayText=el=>{const c=el.cloneNode(true);c.querySelectorAll('.say,h3 span').forEach(x=>x.remove());
+const sayText=el=>{const c=el.cloneNode(true);c.querySelectorAll('.say,h3 span,.fig .cr').forEach(x=>x.remove());
   c.querySelectorAll('.fr').forEach(f=>f.replaceWith(' '+f.children[0].textContent+' over '+f.children[1].textContent+' '));
   c.querySelectorAll('sup').forEach(s=>s.replaceWith(/^[−+-]?\d+$/.test(s.textContent)?' to the '+s.textContent+' ':s.textContent));
   c.querySelectorAll('p,li,div,h3').forEach(b=>b.append('. '));

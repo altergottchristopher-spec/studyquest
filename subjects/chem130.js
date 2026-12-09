@@ -77,7 +77,9 @@ Q:[
 ["Which atom has the highest first ionization energy?","F","O","Li","Na","IE increases up and to the right."],
 ["Chromium's ground-state configuration is…","[Ar]4s¹3d⁵","[Ar]4s²3d⁴","[Ar]3d⁶","[Ar]4s²4p⁴","A half-filled d subshell is extra stable."],
 ["Compared with a Na atom, a Na⁺ ion is…","Smaller","Larger","The same size","Heavier","Losing the 3s electron removes the outer shell."],
-["An electron in a hydrogen atom drops from n = 3 to n = 2. The atom…","Emits a photon","Absorbs a photon","Ionizes","Gains a proton","Moving to a lower energy level releases the energy difference as light (656 nm, red)."]
+["An electron in a hydrogen atom drops from n = 3 to n = 2. The atom…","Emits a photon","Absorbs a photon","Ionizes","Gains a proton","Moving to a lower energy level releases the energy difference as light (656 nm, red)."],
+["The flames in this photo come from different metal compounds. Why does each metal give its own colour?","Its electrons emit specific wavelengths when they drop to lower energy levels","Each metal burns at a different temperature","Each metal absorbs a different colour from the flame","Each metal reflects a different colour of light","Heat excites the electrons; each element has its own energy levels, so it emits its own set of wavelengths. That's how flame tests identify metals."],
+["These four lines in hydrogen's visible emission spectrum come from electrons dropping to which level?","n = 2","n = 1","n = 3","n = 4","This is the Balmer series: n = 3, 4, 5, 6 → n = 2. Drops to n = 1 (the Lyman series) give ultraviolet light."]
 ]},
 
 {t:"Chemical Bonding and Molecular Geometry",s:"Bd",u:0,
@@ -280,7 +282,8 @@ Q:[
 ["A beam of light becomes visible passing through a mixture. It is likely a…","Colloid","True solution","Pure substance","Gas","Tyndall effect."],
 ["What is the osmotic pressure of 0.100 M glucose at 298 K?","2.45 atm","0.245 atm","24.5 atm","8.21 atm","Π = MRT = 0.100 × 0.08206 × 298."],
 ["Compared with pure solvent, a solution's vapor pressure is…","Lower","Higher","The same","Zero","Solute particles reduce the solvent's escaping tendency."],
-["Ionic solids dissolve in water mainly because of…","Ion–dipole attractions","London forces","Covalent bonding","Hydrogen bonds between ions","Water's partial charges surround and stabilize the ions."]
+["Ionic solids dissolve in water mainly because of…","Ion–dipole attractions","London forces","Covalent bonding","Hydrogen bonds between ions","Water's partial charges surround and stabilize the ions."],
+["In this photo, the light beams are visible because small particles scatter light. When a beam shows up like this in a liquid, the liquid is a…","Colloid","True solution","Pure compound","Strong electrolyte","This is the Tyndall effect: colloid particles (about 1–1000 nm) are big enough to scatter light. In a true solution the particles are too small, so the beam stays invisible."]
 ]},
 
 {t:"Chemical Kinetics",s:"Kn",u:3,
