@@ -152,6 +152,33 @@ a.tile:hover .sym{animation:wobble .5s}
 .ex{margin:16px 0;padding:14px 18px;border-radius:12px;border:2px dashed color-mix(in srgb,var(--c) 70%,var(--line))}
 .ex .exq{margin:0}.ex ol{margin:8px 0;padding-inline-start:22px}.ex .exa{margin:6px 0 0;font-weight:600}
 .fig{margin:16px auto;max-width:560px;text-align:center}.fig img{max-width:100%;max-height:340px;border-radius:10px;background:#fff}.fig figcaption{font-size:.9em;margin-top:6px}.figs{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:flex-start}.figs .fig{flex:1 1 240px;margin:8px 0}.fig .cr{display:block;font-size:.8em;opacity:.75}.fig .cr a{color:inherit}
+.ptband h2{margin:0 0 12px}.pt-modes{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.pt-mode{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:6px 14px;font:inherit;font-size:14px;cursor:pointer;transition:background .25s,color .25s}
+.pt-mode[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.pt-legend{display:flex;flex-wrap:wrap;gap:6px;min-height:36px;margin-bottom:10px;align-items:center}
+.pt-leg{display:inline-flex;gap:6px;align-items:center;border:2px solid transparent;background:var(--c);color:#10201e;border-radius:99px;padding:4px 12px;font:inherit;font-size:13px;cursor:pointer;transition:transform .2s,box-shadow .2s,border-color .2s}
+.pt-leg b{font-size:11px;opacity:.7}.pt-leg[aria-pressed=true]{border-color:#10201e;transform:translateY(-2px);box-shadow:0 4px 12px #0003}
+.pt-grad{display:flex;align-items:center;gap:8px;font-size:13px}.pt-grad i{width:200px;height:12px;border-radius:6px;background:linear-gradient(90deg,#bfe0ff,#ff8f7a)}
+.pt-hint{color:var(--mute);font-size:14px;margin:4px 0;flex-basis:100%}
+.pt-scroll{overflow-x:auto;padding:8px 4px 12px}
+.pt-grid{display:grid;grid-template-columns:repeat(18,minmax(36px,1fr));grid-template-rows:repeat(7,auto) 12px auto auto;gap:4px;min-width:680px;position:relative}
+.pt-el{aspect-ratio:1;border:0;border-radius:8px;background:var(--c);color:#10201e;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px;cursor:pointer;font:inherit;line-height:1.05;min-width:0;
+  transition:background-color .5s ease var(--d),opacity .35s,transform .25s,box-shadow .25s;animation:ptin .5s ease-out var(--d) backwards}
+.pt-el small{font-size:9px;opacity:.75}.pt-el b{font-size:clamp(13px,1.4vw,18px)}.pt-el span{font-size:8px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.8}
+.pt-el:hover,.pt-el:focus-visible{transform:scale(1.2);z-index:2;box-shadow:0 6px 18px #0005}
+.pt-el.sel{outline:3px solid var(--ink);outline-offset:1px;z-index:1}
+.pt-grid.focus .pt-el:not(.hit){opacity:.15;transform:scale(.88)}
+.pt-gap{display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--mute);border:1px dashed var(--line);border-radius:8px}
+.pt-detail{position:absolute;inset:0;display:flex;gap:14px;align-items:center;padding:0 8px;overflow:hidden}.pt-detail.swap{animation:ptswap .35s ease-out}
+.pt-big{flex:none;width:clamp(64px,9vw,96px);aspect-ratio:1;border-radius:14px;background:var(--c);color:#10201e;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 6px 20px #0003}
+.pt-big b{font-size:34px;line-height:1}.pt-big small,.pt-big span{font-size:12px}
+.pt-facts{min-width:0}.pt-facts h3{margin:0 0 4px;font-size:clamp(15px,1.6vw,20px)}.pt-facts h3 small{font-weight:500;color:var(--mute);font-size:.7em}.pt-facts dl{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;margin:0;font-size:clamp(11px,1.1vw,13px)}.pt-facts .wide{grid-column:1/-1}.pt-facts dt{color:var(--mute);font-size:.85em}.pt-facts dd{margin:0;font-weight:600}
+.pt-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:14px}
+.pt-card{background:var(--card);border-radius:12px;padding:12px 14px;border-inline-start:6px solid var(--c);cursor:pointer;transition:transform .25s,box-shadow .25s;animation:ptin .4s ease-out calc(var(--i)*50ms) backwards}
+.pt-card:hover,.pt-card.on{transform:translateY(-3px);box-shadow:0 6px 18px #0002}.pt-card.on{outline:2px solid var(--c)}
+.pt-card h4{margin:0 0 4px;display:flex;justify-content:space-between;gap:8px}.pt-card h4 span{color:var(--mute);font-weight:500}.pt-card p{margin:0;font-size:13px}.pt-mem{color:var(--mute);margin-top:6px!important;letter-spacing:.04em}
+@keyframes ptin{from{opacity:0;transform:translateY(8px) scale(.9)}}@keyframes ptswap{from{opacity:0;transform:translateY(6px)}}
+@media (prefers-reduced-motion:reduce){.pt-el,.pt-card,.pt-detail{animation:none!important;transition:none!important}}
 .tip{padding:10px 14px;border-radius:10px;background:color-mix(in srgb,#f5a524 14%,var(--card));border-inline-start:5px solid #f5a524}
 /* Mock exams */
 a.btn{display:inline-flex;align-items:center;text-decoration:none}
@@ -206,6 +233,7 @@ details.ref{margin-top:28px;padding:12px 16px;border-radius:12px;background:var(
 <script src="subjects/chem130-notes-2.js" charset="utf-8"></script>
 <script src="subjects/chem130-eq.js" charset="utf-8"></script>
 <script src="subjects/chem130-img.js" charset="utf-8"></script>
+<script src="ptable.js" charset="utf-8"></script>
 <script>
 {
 const K='chemquest-v1'; // original key kept so earlier progress still loads
@@ -357,7 +385,7 @@ function subject(){const s=sub,nm=missIn(s).length;
   <div class="acts">${s.exams?`<a class="btn" href="#${s.id}-exams">Mock exams</a>`:''}<button class="btn${s.exams?' alt':''}" data-go="mix">Mixed quiz</button><button class="btn alt" data-go="speed">60-second speed round${S.speed[s.id]?' · best '+S.speed[s.id]:''}</button><button class="btn alt" data-go="review" ${nm?'':'disabled'}>Fix mistakes (${nm})</button>${(g=>g?`<button class="btn alt" data-go="gauntlet">Resume the Gauntlet · ${g.i}/${g.ids.length}</button><button class="btn alt" data-go="gnew">Restart</button>`:`<button class="btn alt" data-go="gauntlet">The Gauntlet · all ${s.ALL.length} questions</button>`)(S.gnt[s.id])}</div></div>
   <nav class="table" aria-label="Chapters">${s.ch.map((_,i)=>tile(s,i,1)).join('')}</nav>
   <div class="legend">${s.units.map(u=>`<span style="--c:${u[1]}">${u[0]}</span>`).join('')}</div>
-  </div></section>${howBand()}`}
+  </div></section>${s.id==='chem130'&&window.PTABLE?PTABLE.html():''}${howBand()}`}
 
 let sub=SUB[0],cur=0,tab='learn',fc=null,tp=null,mt=null,run=null,timer=0;
 const C=()=>sub.ch[cur],tid=i=>sub.id+':'+cur+'t'+i;
