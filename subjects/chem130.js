@@ -1,6 +1,6 @@
-// Subject: General Chemistry I (CHEM 130, Atoms First), chapters 1–16. Format: see subjects/_template.js
-SUBJECTS.push({id:'chem130',name:'General Chemistry I',course:'CHEM 130 · Atoms First · Chapters 1–16',
-units:[['Atoms & bonding','#8fe3cf'],['Reactions & energy','#ffc48a'],['States of matter','#a9cfff'],['Rates & equilibrium','#ffb6c9']],
+// Subject: General Chemistry I (CHEM 130, Atoms First), chapters 1–21 (17–21 in chem130-more.js). Format: see subjects/_template.js
+SUBJECTS.push({id:'chem130',name:'General Chemistry I',course:'CHEM 130 · Atoms First · Chapters 1–21',
+units:[['Atoms & bonding','#8fe3cf'],['Reactions & energy','#ffc48a'],['States of matter','#a9cfff'],['Rates & equilibrium','#ffb6c9'],['Electrochemistry, elements & beyond','#d7c2ff']],
 ch:[
 {t:"Essential Ideas of Chemistry",s:"Ms",u:0,
 L:[
