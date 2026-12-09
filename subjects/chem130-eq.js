@@ -14,4 +14,5 @@
 13:['K<sub>a</sub> = [H<sub>3</sub>O⁺][A⁻]/[HA]','[H<sub>3</sub>O⁺] ≈ √(K<sub>a</sub>C)','Percent ionization = [H<sub>3</sub>O⁺]<sub>eq</sub>/[HA]<sub>0</sub> × 100%','pOH = −log[OH⁻]'],
 14:['pH = pK<sub>a</sub> + log([A⁻]/[HA])','K<sub>sp</sub> = [M]<sup>p</sup>[X]<sup>q</sup>','K<sub>sp</sub> = s²','K<sub>sp</sub> = 4s³'],
 15:['S = k ln W','ΔS<sub>universe</sub> = ΔS<sub>sys</sub> + ΔS<sub>surr</sub> &gt; 0','ΔS°<sub>rxn</sub> = ΣnS°(products) − ΣnS°(reactants)','ΔS<sub>surr</sub> = −ΔH<sub>sys</sub>/T','ΔG = ΔH − TΔS','T = ΔH/ΔS','ΔG°<sub>rxn</sub> = ΣnΔG°<sub>f</sub>(products) − ΣnΔG°<sub>f</sub>(reactants)','ΔG = ΔG° + RT ln Q']};
-for(const k in EQ)if(S.ch[k])S.ch[k].EQ=EQ[k]})();
+for(const k in EQ)if(S.ch[k])S.ch[k].EQ=EQ[k];
+console.assert(Object.entries(EQ).every(([k,a])=>a.every(e=>S.ch[k]&&S.ch[k].L.some(l=>l.includes(e)))),'chem130-eq.js: an equation no longer matches its key point')})();

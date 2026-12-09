@@ -220,17 +220,19 @@ let A=null;try{A=JSON.parse(localStorage.getItem(AK))}catch(e){}
 if(!A||!Array.isArray(A.list)||!A.list.length)A={list:[{id:'p0',name:'Player 1'}],del:[],active:'p0'};A.del=A.del||[];
 if(!A.list.some(p=>p.id===A.active))A.active=A.list[0].id;
 const readS=id=>{let s=null;try{s=JSON.parse(localStorage.getItem(pkey(id)))}catch(e){}return normS(s)};
+const H=!!window.SQ_HOSTED; // hosted: the private copy is per browser, so only password copies sync
 let S=readS(A.active),db=null,uid=null,pend=null,pendT=0;
 const ucol=()=>db.collection('data/users/'+uid),putLocal=()=>{try{localStorage.setItem(pkey(A.active),JSON.stringify(S))}catch(e){}};
 const flush=()=>{clearTimeout(pendT);const f=pend;pend=null;return f?f().catch(()=>{}):Promise.resolve()};
 const save=()=>{S.t=Date.now();putLocal();if(!db)return;const id=A.active,p=A.list.find(q=>q.id===id),j=JSON.stringify(S),t=S.t;
-  clearTimeout(pendT);pend=()=>Promise.all([ucol().doc('p_'+id).set({j,t}),p&&p.h?pushPw(p,j,t):0]);pendT=setTimeout(flush,1500)}; // one write per pause, not per click
-const saveA=()=>{try{localStorage.setItem(AK,JSON.stringify(A))}catch(e){}if(db)ucol().doc('accounts').set({list:A.list.map(({id,name})=>({id,name})),del:A.del}).catch(()=>{})};
+  clearTimeout(pendT);pend=()=>Promise.all([H?0:ucol().doc('p_'+id).set({j,t}),p&&p.h?pushPw(p,j,t):0]);pendT=setTimeout(flush,1500)}; // one write per pause, not per click
+const saveA=()=>{try{localStorage.setItem(AK,JSON.stringify(A))}catch(e){}if(db&&!H)ucol().doc('accounts').set({list:A.list.map(({id,name})=>({id,name})),del:A.del}).catch(()=>{})};
 // Read both remote copies (private and password), keep the newest, then push only if this device is ahead of one of them.
 async function pullS(){if(!db)return;const p=me();let best=null,pt=Infinity,wt=Infinity; // Infinity = unknown, so never push over it
-  try{const d=await ucol().doc('p_'+p.id).get(),c=d.exists&&d.data();if(c){pt=c.t;best=c}else if(!d.metadata?.fromCache)pt=0}catch(e){}
+  if(!H)try{const d=await ucol().doc('p_'+p.id).get(),c=d.exists&&d.data();if(c){pt=c.t;best=c}else if(!d.metadata?.fromCache)pt=0}catch(e){}
   if(p.h)try{const d=await db.doc('pw/'+p.h).get(),c=d.exists&&d.data(),k=await getKey(p.id);
-    if(c&&c.ct&&k){const o=await unseal(k,c);wt=c.t;if(!best||c.t>best.t)best={t:c.t,j:o.j}}}catch(e){} // a key that no longer opens it (password changed elsewhere) is ignored
+    if(!(c&&c.ct)&&!d.metadata?.fromCache){delete p.u;delete p.h;delete p.salt;await putKey(p.id,null);saveA();acctUI()}
+    else if(c&&c.ct&&k){const o=await unseal(k,c);wt=c.t;if(!best||c.t>best.t)best={t:c.t,j:o.j}}}catch(e){} // a key that no longer opens it (password changed elsewhere) is ignored
   if(p!==me())return; // switched account meanwhile
   if(best&&best.t>(S.t||0)){S=normS(JSON.parse(best.j));putLocal();refresh()}
   if(S.t&&(pt<S.t||(p.h&&wt<S.t)))save()}
@@ -259,15 +261,16 @@ async function pwSignIn(u,pw){const ref=await pwDoc(u),d=await ref.get(),c=d.exi
   else p.salt=c.salt;
   await putKey(p.id,key);const s=normS(JSON.parse(o.j));if((s.t||0)>=(readS(p.id).t||0))try{localStorage.setItem(pkey(p.id),JSON.stringify(s))}catch(e){}
   await useAcct(p.id)}
-async function pwRemove(){const p=me();if(db)await db.doc('pw/'+p.h).delete();delete p.u;delete p.h;delete p.salt;await putKey(p.id,null);saveA()}
+async function pwRemove(){const p=me();if(db)await db.doc('pw/'+p.h).set({salt:p.salt,t:Date.now(),v:1});delete p.u;delete p.h;delete p.salt;await putKey(p.id,null);saveA()}
 async function cloud(){const [d,u]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);const id=d&&u&&await u.id();if(!id)return;db=d;uid=id;
-  try{const a=await ucol().doc('accounts').get(),c=a.exists?a.data():null,before=JSON.stringify(A);
-    if(c){const del=[...new Set([...A.del,...(c.del||[])])],list=[...A.list];for(const p of c.list||[])if(p&&/^p[0-9a-z]+$/.test(p.id)&&!list.some(q=>q.id===p.id))list.push({id:String(p.id),name:String(p.name||'Player').slice(0,24)});
-      A.del=del;A.list=list.filter(p=>!del.includes(p.id));if(!A.list.length)A.list=[{id:'p0',name:'Player 1'}];
+  if(!H)try{const a=await ucol().doc('accounts').get(),c=a.exists?a.data():null,before=JSON.stringify(A);
+    if(c){const del=[...new Set([...A.del,...(c.del||[])])],list=[...A.list];for(const p of c.list||[])if(p&&/^p[0-9a-z]+$/.test(p.id)&&!del.includes(p.id)&&!list.some(q=>q.id===p.id))list.push({id:String(p.id),name:String(p.name||'Player').slice(0,24)});
+      A.del=del;A.list=list.filter(p=>p.id==='p0'||!del.includes(p.id));if(!A.list.length)A.list=[{id:'p0',name:'Player 1'}];
       if(!A.list.some(p=>p.id===A.active)){A.active=A.list[0].id;S=readS(A.active)}}
     if(!c&&a.metadata?.fromCache){}else if(!c||JSON.stringify(A)!==before)saveA();else localStorage.setItem(AK,JSON.stringify(A));
   }catch(e){}await pullS();refresh()}
 addEventListener('pagehide',flush);
+addEventListener('visibilitychange',()=>document.hidden?flush():pullS()); // an old open tab must not push stale progress over newer work from another device
 
 // Sound: synthesized with Web Audio, so there are no files to load. Every call comes from a click or key press.
 let AC=null;
@@ -601,7 +604,7 @@ app.addEventListener('click',e=>{const b=e.target.closest('.say');if(!b)return;c
 const me=()=>A.list.find(p=>p.id===A.active),hueOf=id=>[...id].reduce((h,c)=>(h*31+c.charCodeAt(0))%360,7);
 const avatar=p=>`<span class="av" style="--h:${hueOf(p.id)}" aria-hidden="true">${esc((p.name.trim()[0]||'?').toUpperCase())}</span>`;
 function acctUI(){const p=me();$('#acav').style.setProperty('--h',hueOf(p.id));$('#acav').textContent=(p.name.trim()[0]||'?').toUpperCase();$('#acnm').textContent=p.name}
-function refresh(){sndUI();hud();acctUI();route()}
+function refresh(){sndUI();hud();acctUI();if(!run&&!ex)route()}
 let renId=null,delId=null;
 function account(){
   app.innerHTML=`<section class="band"><div class="wrap narrow"><h1>Accounts</h1>
@@ -638,7 +641,7 @@ app.addEventListener('click',e=>{const x=e.target.closest('[data-ac]');if(!x)ret
   else if(c==='pwadd'||c==='pwx'){pwOpen=c==='pwadd';pwMsg='';account();$('#pp')?.focus()}
   else if(c==='pwdel'){if(!pwDel){pwDel=true;return account()}pwDel=false;pwRun(async()=>{await pwRemove();pwMsg='Password removed.'})}
   else if(c==='del'){if(delId!==id){delId=id;return account()}
-    try{localStorage.removeItem(pkey(id))}catch(e){}putKey(id,null);A.list=A.list.filter(p=>p.id!==id);A.del.push(id);saveA();if(db)ucol().doc('p_'+id).delete().catch(()=>{});delId=null;account()}});
+    try{localStorage.removeItem(pkey(id))}catch(e){}putKey(id,null);A.list=A.list.filter(p=>p.id!==id);A.del.push(id);saveA();if(db&&!H)ucol().doc('p_'+id).delete().catch(()=>{});delId=null;account()}});
 app.addEventListener('submit',e=>{const f=e.target;if(pwBusy&&/^pw/.test(f.id))return;
   if(f.id==='pwset'){const u=$('#pu').value,a=$('#pp').value,b=$('#pp2').value;
     if(!/^[A-Za-z0-9_.-]{3,24}$/.test(u.trim()))return void($('.pwmsg').textContent='Usernames are 3–24 letters, numbers, dots, dashes or underscores.')
