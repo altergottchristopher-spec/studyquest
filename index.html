@@ -97,6 +97,7 @@ a.tile:hover{transform:translateY(-3px)}
 .gphint{margin:10px 0 0;padding:10px 14px;border-radius:10px;background:color-mix(in srgb,var(--c) 22%,var(--card));font-size:15px}.gpm{margin:10px 0 14px}.gpm .gphint{margin-top:4px}
 .gpfix{display:inline-block;margin-inline-start:6px;padding:1px 8px;border-radius:99px;background:var(--ok);color:#fff;font-size:11px;font-weight:700}
 .gpmiss{margin:18px 0;padding:14px 18px;border-radius:14px;background:var(--card);border-left:4px solid var(--acc)}.gpmiss h3{margin-bottom:6px}.gpmiss p{margin:6px 0}
+.vids{margin:28px 0}.vids ul,.tips>ul{list-style:none;padding:0;display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}.vids a{display:block;padding:12px 16px;border-radius:12px;background:var(--card);color:var(--ink);text-decoration:none;font-weight:600}.vids a:hover{outline:2px solid var(--acc)}.tips>ul li{padding:12px 16px;border-radius:12px;background:var(--card)}
 .how{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:24px}
 .how h3{font-size:18px;margin-bottom:4px}.how p{margin:0;color:var(--mute)}
 .back{display:inline-block;color:#d3e6e2;text-decoration:none;margin-bottom:16px;padding:6px 0}
@@ -401,6 +402,7 @@ details.ref{margin-top:28px;padding:12px 16px;border-radius:12px;background:var(
 <script src="subjects/biol150-more.js?v=2026-12-09c" charset="utf-8"></script>
 <script src="subjects/biol150-notes-1.js?v=2026-12-09c" charset="utf-8"></script>
 <script src="subjects/biol150-notes-2.js?v=2026-12-09c" charset="utf-8"></script>
+<script src="subjects/biol150-course.js?v=2026-12-09c" charset="utf-8"></script>
 <script src="ptable.js?v=2026-12-09c" charset="utf-8"></script>
 <script src="cell.js?v=2026-12-09c" charset="utf-8"></script>
 <script>
@@ -575,6 +577,8 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-lb]');if(!b)ret
   if(on)p.lb=true;else delete p.lb;saveA();
   (on?lbPut(p,true):lbDel(p)).then(()=>{sfx.tap();if(location.hash==='#leaders')leaders()})
   .catch(()=>{if(on)delete p.lb;else p.lb=true;saveA();b.disabled=false;const m=$('.pwmsg');if(m)m.textContent='That didn’t work. The leaderboard may not be switched on yet.'})});
+const vids=(V,h)=>V&&V.length?`<div class="vids"><h2>${h||'Videos'}</h2><ul>${V.map(([t,id])=>`<li><a href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">▶ ${t}</a></li>`).join('')}</ul></div>`:'';
+const tipsBand=s=>s.tips?`<section class="band"><div class="wrap tips"><h2>${s.tips.h}</h2><ul>${s.tips.p.map(x=>`<li>${x}</li>`).join('')}</ul>${vids(s.tips.V,'Study-skill videos')}</div></section>`:'';
 const howBand=()=>`<section class="band"><div class="wrap how">${HOW.map(h=>`<div><h3>${h[0]}</h3><p>${h[1]}</p></div>`).join('')}</div></section>`;
 
 function subject(){const s=sub,nm=missIn(s).length;
@@ -584,7 +588,7 @@ function subject(){const s=sub,nm=missIn(s).length;
   <div class="acts">${s.exams?`<a class="btn" href="#${s.id}-exams">Mock exams</a>`:''}<button class="btn${s.exams?' alt':''}" data-go="mix">Mixed quiz</button><button class="btn alt" data-go="speed">60-second speed round${S.speed[s.id]?' · best '+S.speed[s.id]:''}</button><button class="btn alt" data-go="review" ${nm?'':'disabled'}>Fix mistakes (${nm})</button>${(g=>g?`<button class="btn alt" data-go="gauntlet">Resume the Gauntlet · ${g.i}/${g.ids.length}</button><button class="btn alt" data-go="gnew">Restart</button>`:`<button class="btn alt" data-go="gauntlet">The Gauntlet · all ${s.ALL.length} questions</button>`)(S.gnt[s.id])}</div></div>
   ${s.id==='biol150'&&window.CELL?CELL.tree(s,tile):`<nav class="table" aria-label="Chapters">${s.ch.map((_,i)=>tile(s,i,1)).join('')}</nav>
   <div class="legend">${s.units.map(u=>`<span style="--c:${u[1]}">${u[0]}</span>`).join('')}</div>`}
-  </div></section>${s.id==='chem130'&&window.PTABLE?PTABLE.html():''}${s.id==='biol150'&&window.CELL?CELL.html():''}${howBand()}`}
+  </div></section>${s.id==='chem130'&&window.PTABLE?PTABLE.html():''}${s.id==='biol150'&&window.CELL?CELL.html():''}${howBand()}${tipsBand(s)}`}
 
 let sub=SUB[0],cur=0,tab='learn',fc=null,tp=null,mt=null,run=null,timer=0;
 const C=()=>sub.ch[cur],tid=i=>sub.id+':'+cur+'t'+i;
@@ -613,7 +617,7 @@ const bolds=()=>[...new Set(C().L.flatMap(l=>[...l.matchAll(/<b>(.*?)<\/b>/g)].m
 function intro(h,p,why,btn,dis){return `<div class="narrow"><h2>${h}</h2><p>${p}</p><p class="why">${why}</p><div class="row"><button class="btn" ${btn} ${dis?'disabled':''}>Start</button></div></div>`}
 function pane(){const c=C(),p=$('#pane'),rd=S.read[sub.id+':'+cur];
   if(tab==='learn')p.innerHTML=`${c.D?`<div class="lhead"><h2>Key points</h2><a class="btn alt ink" href="#d-0" data-jump="d-0">Jump to in-depth notes ↓</a></div>`:''}<ol class="learn">${c.L.map((x,i)=>`<li style="--i:${i}">${eqChips(x,c.EQ)}</li>`).join('')}</ol>
-    ${sub.id==='biol150'&&window.CELL?CELL.forChapter(cur):''}${c.D?`<div class="deep"><h2 id="d-0" tabindex="-1">In depth</h2><nav class="toc" aria-label="Sections">${c.D.map((d,i)=>`<a href="#d-${i+1}" data-jump="d-${i+1}">${i+1}. ${d[0]}</a>`).join('')}</nav>${TTS?`<div class="ttsset"><label>Read-aloud voice <select id="ttsv"></select></label><label>Speed <select id="ttsr">${[.8,.9,1,1.1,1.25,1.5].map(r=>`<option value="${r}" ${r===(TP.r||1)?'selected':''}>${r}×</option>`).join('')}</select></label></div>`:''}${c.D.map((d,i)=>`<section class="ds" id="d-${i+1}" tabindex="-1"><h3><span>${i+1}</span>${d[0]}${TTS?`<button class="say" data-say="d-${i+1}" aria-pressed="false">▶ Listen</button>`:''}</h3>${md(d[1])}${d[2]?`<div class="figs">${d[2].map(fig).join('')}</div>`:''}</section>`).join('')}</div>`:''}<div class="row">${rd?`<span class="note">Lesson complete.</span><button class="btn" data-tab="cards">Practice flashcards</button>`:`<button class="btn" data-act="read">I've read this (+25 XP)</button>`}<button class="btn alt ink" data-tab="quiz">Jump to quiz</button></div>`;
+    ${sub.id==='biol150'&&window.CELL?CELL.forChapter(cur):''}${c.D?`<div class="deep"><h2 id="d-0" tabindex="-1">In depth</h2><nav class="toc" aria-label="Sections">${c.D.map((d,i)=>`<a href="#d-${i+1}" data-jump="d-${i+1}">${i+1}. ${d[0]}</a>`).join('')}</nav>${TTS?`<div class="ttsset"><label>Read-aloud voice <select id="ttsv"></select></label><label>Speed <select id="ttsr">${[.8,.9,1,1.1,1.25,1.5].map(r=>`<option value="${r}" ${r===(TP.r||1)?'selected':''}>${r}×</option>`).join('')}</select></label></div>`:''}${c.D.map((d,i)=>`<section class="ds" id="d-${i+1}" tabindex="-1"><h3><span>${i+1}</span>${d[0]}${TTS?`<button class="say" data-say="d-${i+1}" aria-pressed="false">▶ Listen</button>`:''}</h3>${md(d[1])}${d[2]?`<div class="figs">${d[2].map(fig).join('')}</div>`:''}</section>`).join('')}</div>`:''}${vids(c.V)}<div class="row">${rd?`<span class="note">Lesson complete.</span><button class="btn" data-tab="cards">Practice flashcards</button>`:`<button class="btn" data-act="read">I've read this (+25 XP)</button>`}<button class="btn alt ink" data-tab="quiz">Jump to quiz</button></div>`;
   if(tab==='learn'&&TTS)ttsFill();
   if(tab==='path')gpPane(p);
   if(tab==='cards'){if(!fc)fc={deck:shuf(c.T.map((_,i)=>i)).sort((a,b)=>!!S.known[tid(a)]-!!S.known[tid(b)]),i:0,f:false};
