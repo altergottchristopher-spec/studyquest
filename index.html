@@ -374,20 +374,20 @@ details.ref{margin-top:28px;padding:12px 16px;border-radius:12px;background:var(
 <div id="pops" aria-live="polite"></div>
 <script>const SUBJECTS=[];</script>
 <!-- Subjects: one file each. To add one, copy subjects/_template.js and add its script tag here. -->
-<script src="cloud-github.js" charset="utf-8"></script>
-<script src="subjects/chem130.js" charset="utf-8"></script>
-<script src="subjects/chem130-more.js" charset="utf-8"></script>
-<script src="subjects/chem130-exams.js" charset="utf-8"></script>
-<script src="subjects/chem130-notes-1.js" charset="utf-8"></script>
-<script src="subjects/chem130-notes-2.js" charset="utf-8"></script>
-<script src="subjects/chem130-eq.js" charset="utf-8"></script>
-<script src="subjects/chem130-img.js" charset="utf-8"></script>
-<script src="subjects/biol150.js" charset="utf-8"></script>
-<script src="subjects/biol150-more.js" charset="utf-8"></script>
-<script src="subjects/biol150-notes-1.js" charset="utf-8"></script>
-<script src="subjects/biol150-notes-2.js" charset="utf-8"></script>
-<script src="ptable.js" charset="utf-8"></script>
-<script src="cell.js" charset="utf-8"></script>
+<script src="cloud-github.js?v=2026-12-09b" charset="utf-8"></script>
+<script src="subjects/chem130.js?v=2026-12-09b" charset="utf-8"></script>
+<script src="subjects/chem130-more.js?v=2026-12-09b" charset="utf-8"></script>
+<script src="subjects/chem130-exams.js?v=2026-12-09b" charset="utf-8"></script>
+<script src="subjects/chem130-notes-1.js?v=2026-12-09b" charset="utf-8"></script>
+<script src="subjects/chem130-notes-2.js?v=2026-12-09b" charset="utf-8"></script>
+<script src="subjects/chem130-eq.js?v=2026-12-09b" charset="utf-8"></script>
+<script src="subjects/chem130-img.js?v=2026-12-09b" charset="utf-8"></script>
+<script src="subjects/biol150.js?v=2026-12-09b" charset="utf-8"></script>
+<script src="subjects/biol150-more.js?v=2026-12-09b" charset="utf-8"></script>
+<script src="subjects/biol150-notes-1.js?v=2026-12-09b" charset="utf-8"></script>
+<script src="subjects/biol150-notes-2.js?v=2026-12-09b" charset="utf-8"></script>
+<script src="ptable.js?v=2026-12-09b" charset="utf-8"></script>
+<script src="cell.js?v=2026-12-09b" charset="utf-8"></script>
 <script>
 {
 const K='chemquest-v1'; // original key kept so earlier progress still loads
@@ -549,7 +549,7 @@ const lbDel=p=>lbOn()?db.doc('lb/'+lbId(p)).delete().then(()=>{delete lbSent[p.i
 async function lbRows(){try{lbC={t:Date.now(),rows:(await db.top(50)).map(r=>({id:String(r.id),name:String(r.name||'Player').slice(0,24),xp:Math.max(0,Number(r.xp)||0),stars:Math.max(0,Number(r.stars)||0),streak:Math.max(0,Number(r.streak)||0)}))}}
   catch(e){lbC={t:Date.now(),err:String(e&&e.code||e)}}} // every field comes from other people: coerce here, escape when drawing
 const lbList=(rows,n)=>`<ol class="lb">${rows.slice(0,n).map((r,i)=>`<li class="${A.list.some(p=>lbId(p)===r.id)?'me':''}" style="--i:${i}"><span class="lbn">${i+1}</span><span class="av" style="--h:${hueOf(r.id)}" aria-hidden="true">${esc((r.name.trim()[0]||'?').toUpperCase())}</span><span class="lbw"><b>${esc(r.name)}</b><small>Level ${lvl(r.xp)} · ${RANKS[Math.min(lvl(r.xp)-1,RANKS.length-1)]}</small></span><span class="lbs"><b>${r.xp}</b> XP<small>${r.stars} ★ · ${r.streak}-day streak</small></span></li>`).join('')}</ol>`;
-function lbBox(n){if(!lbOn())return `<p class="note">${db?'The leaderboard is on the public StudyQuest site.':cloudTried||!window.claude?.use?'The leaderboard needs cloud sync, which isn’t available here right now.':'Connecting…'}</p>`;
+function lbBox(n){if(!lbOn())return `<p class="note">${db?(window.SQ_HOSTED?'This page loaded an older version. Refresh it (Ctrl+F5) to see the leaderboard.':'The leaderboard is on the public StudyQuest site.'):cloudTried||!window.claude?.use?'The leaderboard needs cloud sync, which isn’t available here right now.':'Connecting…'}</p>`;
   if(!lbC||Date.now()-lbC.t>6e4){lbRows().then(()=>{const b=$('#lbbox');if(b)b.innerHTML=lbBox(+b.dataset.n)});return '<p class="note">Loading the leaderboard…</p>'} // cached for a minute to spare the free read quota
   if(lbC.err)return `<p class="note">${/permission/i.test(lbC.err)?'The leaderboard isn’t switched on yet.':'Couldn’t load the leaderboard. Try again in a minute.'}</p>`;
   return lbC.rows.length?lbList(lbC.rows,n):'<p class="note">No one is on the board yet. Be the first!</p>'}
