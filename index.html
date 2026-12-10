@@ -101,6 +101,7 @@ a.tile:hover{transform:translateY(-3px)}
 .gprail li.now{color:var(--ink);font-weight:700}.gprail li.now::before{border-color:var(--acc);background:var(--acc);box-shadow:0 0 0 5px color-mix(in srgb,var(--acc) 25%,transparent)}
 .gprail li.check:not(.now):not(.done),.gprail li.review:not(.now):not(.done){font-weight:500}
 .gphd{display:flex;align-items:center;gap:12px;margin:0 0 12px}.gphd .gpk{margin:0}
+.rst{margin-inline-start:auto;font-size:14px;opacity:.8}.rst[data-sure]{opacity:1;border-color:#e5484d;color:#e5484d}.fcx{margin-top:4px}
 .gpcard{animation:rise .45s cubic-bezier(.2,.8,.3,1)}.gpk{font:700 12px/1 Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--acc);margin:0 0 12px}
 .gphint{margin:10px 0 0;padding:10px 14px;border-radius:10px;background:color-mix(in srgb,var(--c) 22%,var(--card));font-size:15px}.gpm{margin:10px 0 14px}.gpm .gphint{margin-top:4px}
 .gpfix{display:inline-block;margin-inline-start:6px;padding:1px 8px;border-radius:99px;background:var(--ok);color:#fff;font-size:11px;font-weight:700}
@@ -641,10 +642,12 @@ function pane(){const c=C(),p=$('#pane'),rd=S.read[sub.id+':'+cur];
   if(tab==='path')gpPane(p);
   if(tab==='cards'){if(!fc)fc={deck:shuf(c.T.map((_,i)=>i)).sort((a,b)=>!!S.known[tid(a)]-!!S.known[tid(b)]),i:0,f:false};
     const kn=c.T.filter((_,i)=>S.known[tid(i)]).length;
-    if(fc.i>=fc.deck.length){p.innerHTML=`<div class="narrow"><h2>Deck finished</h2><p>You know ${kn} of ${c.T.length} terms.</p><div class="row"><button class="btn" data-act="redeck">Go again</button><button class="btn alt ink" data-tab="type">Test recall: Type it</button></div></div>`;return}
+    if(fc.b!=null){const i=fc.b,t=c.T[i];p.innerHTML=`<div class="narrow"><p class="note">Browsing · card ${i+1} of ${c.T.length}${S.known[tid(i)]?' · known':''}</p><button class="card${fc.f?' back-side':''}" data-act="flip" aria-label="Flip card"><span class="face">${fc.f?t[1]:t[0]}</span><small>${fc.f?'Definition':'Term · tap or press Space to flip'}</small></button>
+    <div class="row"><button class="btn alt ink" data-act="fcprev" ${i?'':'disabled'}>← Previous</button><button class="btn" data-act="fcnext" ${i<c.T.length-1?'':'disabled'}>Next →</button><button class="btn alt ink" data-act="redeck">Done browsing</button><button class="btn alt ink rst" data-act="fcreset" title="Clears your known cards for this chapter">Reset progress</button></div></div>`;return}
+    if(fc.i>=fc.deck.length){p.innerHTML=`<div class="narrow"><h2>Deck finished</h2><p>You know ${kn} of ${c.T.length} terms.</p><div class="row"><button class="btn" data-act="redeck">Go again</button><button class="btn alt ink" data-act="fcbrowse">Browse all cards</button><button class="btn alt ink rst" data-act="fcreset" title="Clears your known cards for this chapter">Reset progress</button><button class="btn alt ink" data-tab="type">Test recall: Type it</button></div></div>`;return}
     const t=c.T[fc.deck[fc.i]];
     p.innerHTML=`<div class="narrow"><button class="card${fc.f?' back-side':''}" data-act="flip" aria-label="Flip card"><span class="face">${fc.f?t[1]:t[0]}</span><small>${fc.f?'Definition':'Term · tap or press Space to flip'}</small></button>
-    <div class="row"><button class="btn alt ink" data-act="again">Again (1)</button><button class="btn" data-act="got">Got it (2)</button><span class="note">Card ${fc.i+1} of ${fc.deck.length} · ${kn}/${c.T.length} known</span></div></div>`}
+    <div class="row"><button class="btn alt ink" data-act="again">Again (1)</button><button class="btn" data-act="got">Got it (2)</button><span class="note">Card ${fc.i+1} of ${fc.deck.length} · ${kn}/${c.T.length} known</span></div><div class="row fcx">${fc.i?'<button class="btn alt ink" data-act="fcback">← Back</button>':''}<button class="btn alt ink" data-act="fcbrowse">Browse all cards</button><button class="btn alt ink rst" data-act="fcreset" title="Clears your known cards for this chapter">Reset progress</button></div></div>`}
   if(tab==='quiz'){const m=mastery(sub,cur);p.innerHTML=intro(`Chapter ${cur+1} quiz`,`10 questions from a pool of ${sub.P[cur].length}. Mastery: ${Math.round(m*100)}% ${starStr(stars(m))}`,'Questions you haven’t gotten right yet come first. Each explanation shows why, not just what.','data-go="quiz"')}
   if(tab==='type')p.innerHTML=intro('Type it',`See a definition, type the term. ${Math.min(10,c.T.length)} terms per round, 10 XP each.`,'Typos within a letter or two count. If your wording is right but marked wrong, press “I was right”.','data-act="type"',!c.T.length);
   if(tab==='match'){const b=S.match[sub.id+':'+cur];p.innerHTML=intro('Match',`Pair ${Math.min(6,c.T.length)} terms with their definitions as fast as you can.${b?' Best time: '+b+'s.':''}`,'Tap a card, then its partner. Wrong pairs add to your mistakes; a clean round earns 30 XP.','data-act="match"',c.T.length<2)}
@@ -735,9 +738,12 @@ function gpBuild(){const c=C(),pool=sub.P[cur],used=new Set(),steps=[],n=Math.ce
 console.assert((()=>{const g=gpBuild(),q=g.steps.flatMap(s=>s.qs||[]);return g.steps.at(-1).k==='review'&&new Set(q.map(x=>x.id)).size===q.length&&g.steps.filter(s=>s.k==='learn').flatMap(s=>s.L).length===C().L.length&&g.steps.every((s,i)=>s.k!=='check'||g.steps[i-1].k==='learn')})(),'guided path self-check');
 function gpPane(p){sayStop();if(!gp||gp.key!==gpKey())gp=gpBuild();const st=gp.steps,s=st[gp.i],parts=st.filter(x=>x.k==='learn').length;
   const rail=`<ol class="gprail" aria-label="Path progress">${st.map((x,i)=>`<li class="${i<gp.i?'done':i===gp.i?'now':''} ${x.k}"${i===gp.i?' aria-current="step"':''}>${x.k==='learn'?'Learn '+(x.part+1):x.k==='check'?'Check':'Review'}</li>`).join('')}</ol>`;
-  if(!s)return p.innerHTML=`${rail}<div class="narrow gpcard"><h2>Path complete 🎉</h2><p>You worked through every part of this chapter and reviewed it. Keep filling the tile with Quiz, Type it and Match.</p><div class="row"><button class="btn" data-act="gpre">Start over</button><button class="btn alt ink" data-tab="quiz">Take the chapter quiz</button></div></div>`;
+  const learns=st.filter(x=>x.k==='learn');
+  if(!s&&gp.look!=null){const x=learns[gp.look];return p.innerHTML=`${rail}<div class="narrow gpcard"><div class="gphd"><p class="gpk">Looking back · part ${x.part+1} of ${parts}</p>${TTS?'<button class="say" data-say="gpl" aria-pressed="false">▶ Listen</button>':''}</div><ol class="learn" id="gpl">${x.L.map((y,i)=>`<li style="--i:${i}">${eqChips(y,C().EQ)}</li>`).join('')}</ol>
+    <div class="row"><button class="btn alt ink" data-act="gplprev" ${gp.look?'':'disabled'}>← Previous part</button><button class="btn" data-act="gplnext" ${gp.look<learns.length-1?'':'disabled'}>Next part →</button><button class="btn alt ink" data-act="gpldone">Done</button></div></div>`}
+  if(!s)return p.innerHTML=`${rail}<div class="narrow gpcard"><h2>Path complete 🎉</h2><p>You worked through every part of this chapter and reviewed it. Keep filling the tile with Quiz, Type it and Match.</p><div class="row"><button class="btn" data-act="gplook">Look back through the parts</button><button class="btn alt ink" data-tab="quiz">Take the chapter quiz</button><button class="btn alt ink rst" data-act="gpreset" title="Clears your guided path progress for this chapter">Reset progress</button></div></div>`;
   if(s.k==='learn'){const nx=st[gp.i+1];p.innerHTML=`${rail}<div class="narrow gpcard"><div class="gphd"><p class="gpk">Part ${s.part+1} of ${parts}</p>${TTS?'<button class="say" data-say="gpl" aria-pressed="false">▶ Listen</button>':''}</div><ol class="learn" id="gpl">${s.L.map((x,i)=>`<li style="--i:${i}">${eqChips(x,C().EQ)}</li>`).join('')}</ol>
-    <div class="row"><button class="btn" data-act="gpgo">${nx&&nx.k==='check'?`Quick check · ${nx.qs.length} question${nx.qs.length>1?'s':''}`:'Continue'}</button>${gp.i>0?'<button class="btn alt ink" data-act="gpback">Previous part</button>':''}</div></div>`}
+    <div class="row"><button class="btn" data-act="gpgo">${nx&&nx.k==='check'?`Quick check · ${nx.qs.length} question${nx.qs.length>1?'s':''}`:'Continue'}</button>${gp.i>0?'<button class="btn alt ink" data-act="gpback">Previous part</button>':''}${gp.i>0?`<button class="btn alt ink rst" data-act="gpreset" title="Clears your guided path progress for this chapter">Reset progress</button>`:''}</div></div>`}
   else p.innerHTML=`${rail}<div class="narrow gpcard"><h2>${s.k==='check'?'Quick check: part '+(s.part+1):'Final review'}</h2><p>${s.k==='check'?'A few questions on what you just read.':'Questions from the whole chapter, starting with any you missed along the way.'}</p><div class="row"><button class="btn" data-act="gpq">Start</button></div></div>`}
 function gpQuiz(){const s=gp.steps[gp.i];if(!s)return chapter();const seen=gp.steps.flatMap(x=>x.qs||[]);
   // missed questions come back later: up to two ride along with the next check, and the final review starts with all of them
@@ -857,6 +863,14 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-go],[data-tab],
   else if(a==='again'){sfx.swipe();swipe(-1,()=>{fc.deck.push(fc.deck[fc.i]);fc.i++})}
   else if(a==='got'){const id=tid(fc.deck[fc.i]);sfx.ok(0);swipe(1,()=>{if(!S.known[id]){S.known[id]=1;gain(2)}fc.i++})}
   else if(a==='redeck'){fc=null;pane()}
+  else if(a==='fcback'){fc.i=Math.max(0,fc.i-1);fc.f=false;pane()}
+  else if(a==='fcbrowse'){fc.b=0;fc.f=false;pane()}
+  else if(a==='fcprev'||a==='fcnext'){fc.b=Math.max(0,Math.min(C().T.length-1,fc.b+(a==='fcnext'?1:-1)));fc.f=false;pane()}
+  else if(a==='fcreset'||a==='gpreset'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to reset';return}
+    if(a==='fcreset'){C().T.forEach((_,i)=>delete S.known[tid(i)]);fc=null}else{gp=null;delete S.path[gpKey()];delete S.pathx[gpKey()]}save();pop('Progress reset');pane()}
+  else if(a==='gplook'){gp.look=0;pane()}
+  else if(a==='gplprev'||a==='gplnext'){gp.look+=a==='gplnext'?1:-1;pane()}
+  else if(a==='gpldone'){delete gp.look;pane()}
   else if(a==='type'){tp={deck:shuf(c.T.map((_,i)=>i)).slice(0,10),i:0,score:0,ans:null};typeAsk()}
   else if(a==='giveup')grade(true);
   else if(a==='override'){if(tp.ans===false){tp.ans=true;tp.ov=1;credit(tp.deck[tp.i])}tp.i++;typeAsk()}
@@ -875,7 +889,7 @@ addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.target.tagNa
     if(!run.ans&&/^[1-4]$/.test(k)&&+k<=run.ch.length)answer(+k-1);
     else if(!run.ans&&two&&(k==='t'||k==='f'))answer(k==='t'?0:1);
     else if(run.ans&&e.key==='Enter'){e.preventDefault();next()}return}
-  if(fc&&tab==='cards'&&$('.card[data-act]')){if(e.key===' '){e.preventDefault();flip()}else if(e.key==='1')$('[data-act=again]').click();else if(e.key==='2')$('[data-act=got]').click()}});
+  if(fc&&tab==='cards'&&$('.card[data-act]')){if(e.key===' '){e.preventDefault();flip()}else if(fc.b!=null&&(e.key==='ArrowRight'||e.key==='ArrowLeft'))$(`[data-act=${e.key==='ArrowRight'?'fcnext':'fcprev'}]:not(:disabled)`)?.click();else if(e.key==='1')$('[data-act=again]').click();else if(e.key==='2')$('[data-act=got]').click()}});
 // Flashcard motion: 3D flip, and swipe out right (got it) or left (again)
 let busy=false;
 function flip(){if(busy)return;sfx.flip();const P='perspective(900px) rotateY(';
