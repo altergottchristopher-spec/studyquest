@@ -39,6 +39,13 @@ a{color:inherit}button,input{font:inherit;color:inherit}button{cursor:pointer}
 .table{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px}
 .tile{--c:#8fe3cf;position:relative;display:flex;flex-direction:column;gap:2px;padding:10px 12px 12px;min-height:150px;border-radius:10px;background:var(--c);color:var(--tink);text-decoration:none;box-shadow:inset 0 -4px 0 #0000001f;transition:transform .15s}
 a.tile:hover{transform:translateY(-3px)}
+.tile.tile.brd-bronze{box-shadow:inset 0 0 0 4px #b8743c,inset 0 -4px 0 #0000001f}.tile.tile.brd-silver{box-shadow:inset 0 0 0 4px #c9d1d9,0 0 0 1px #ffffff55}.tile.tile.brd-gold{box-shadow:inset 0 0 0 4px #f4c542,0 0 14px #f4c54266}
+.tile.tile.brd-black{box-shadow:inset 0 0 0 5px #0b0b0f,inset 0 0 0 7px #f4c542,0 0 18px #f4c54255}
+.chal{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;align-items:center}.chalt{font:700 12px/1 Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:6px 10px;border-radius:99px;background:#ffffff14;border:2px solid #ffffff33}
+.chalt.brd-bronze{border-color:#b8743c}.chalt.brd-silver{border-color:#c9d1d9}.chalt.brd-gold{border-color:#f4c542}.chalt.brd-black{border-color:#f4c542;background:#0b0b0f;color:#f4c542}
+.chb{font:600 12px/1 Inter,sans-serif;padding:6px 10px;border-radius:99px;border:1px solid #ffffff33;background:none;color:inherit;cursor:pointer;opacity:.75}.chb.on{opacity:1;background:#3fbf7f33;border-color:#3fbf7f}
+.portal.master{box-shadow:0 0 0 4px #0b0b0f,0 0 0 7px #f4c542,0 0 28px #f4c54266}.ttl{display:inline-block;margin:2px 6px 0 0;padding:2px 8px;border-radius:99px;background:#0b0b0f;color:#f4c542;border:1px solid #f4c542;font-size:11px;font-weight:700;vertical-align:middle;width:max-content;max-width:100%;align-self:flex-start}
+.pt-tiles i.brd-bronze{outline:2px solid #b8743c}.pt-tiles i.brd-silver{outline:2px solid #c9d1d9}.pt-tiles i.brd-gold{outline:2px solid #f4c542}.pt-tiles i.brd-black{outline:2px solid #f4c542;box-shadow:inset 0 0 0 2px #0b0b0f}
 .tile .no{font-weight:600;font-size:14px}.tile .st{position:absolute;top:8px;right:10px;font-size:13px;letter-spacing:1px}
 .tile .sym{font-size:clamp(30px,3.4vw,44px);margin-top:4px}.tile .nm{font-size:13px;line-height:1.25;flex:1}
 .tile .bar{height:6px;border-radius:9px;background:#10201e26;overflow:hidden;margin-top:6px}.tile .bar i{display:block;height:100%;background:var(--tink)}
@@ -410,7 +417,7 @@ details.ref{margin-top:28px;padding:12px 16px;border-radius:12px;background:var(
 const K='chemquest-v1'; // original key kept so earlier progress still loads
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],app=$('#app');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
-function normS(S){S=Object.assign({xp:0,best:{},miss:{},known:{},read:{},last:'',streak:0,speed:{},match:{},exam:{},snd:true,t:0,gnt:{},path:{}},S||{});
+function normS(S){S=Object.assign({xp:0,best:{},miss:{},known:{},read:{},last:'',streak:0,speed:{},match:{},exam:{},snd:true,t:0,gnt:{},path:{},flaw:{},gfl:{},pathx:{}},S||{});
   if(!S.v){ // v1 stored chemistry-only ids like "13q1"; prefix them with the subject id
     const fix=o=>Object.fromEntries(Object.entries(o||{}).map(([a,b])=>[a.includes(':')?a:'chem130:'+a,b]));
     for(const k of ['best','miss','known','read'])S[k]=fix(S[k]);
@@ -540,8 +547,17 @@ function hud(){const l=lvl(S.xp);$('#lv').textContent=l;$('#xpb').style.width=(1
 const curStreak=s=>{const y=new Date();y.setDate(y.getDate()-1);return (s.last===day(new Date())||s.last===day(y))?s.streak:0}; // a streak only counts if you studied today or yesterday
 const starsAll=()=>SUB.reduce((a,s)=>a+s.ch.reduce((b,_,i)=>b+stars(mastery(s,i)),0),0);
 
-function tile(s,ci,link){const c=s.ch[ci],m=mastery(s,ci),tag=link?'a':'div';
-  return `<${tag} class="tile" ${link?`href="#${s.id}-${ci+1}"`:''} style="--c:${col(s,ci)};--i:${ci}" aria-label="Chapter ${ci+1}: ${strip(c.t)}, ${Math.round(m*100)}% mastered"><span class="no">${ci+1}</span><span class="st">${starStr(stars(m))}</span>${s.sym===false?"":`<b class="sym">${c.s}</b>`}<span class="nm">${c.t}</span><span class="bar"><i style="width:${m*100}%"></i></span></${tag}>`}
+// Borders: each chapter has 8 challenges, one per study mode; a perfect round (or full completion for Learn and Flashcards) clears it.
+const CHAL=[['learn','Learn','Finish the lesson'],['path','Guided path','Finish the path with no misses'],['cards','Flashcards','Know every card'],['quiz','Quiz','Score 10 / 10'],['type','Type it','Get every term, no “I was right”'],['match','Match','A round with no wrong pairs'],['tf','True or false','Score 10 / 10'],['gap','Fill the gap','Score 10 / 10']];
+const chalDone=(s,ci)=>{const k=s.id+':'+ci,f=S.flaw[k]||{},c=s.ch[ci];return CHAL.map(([m])=>m==='learn'?!!S.read[k]:m==='cards'?c.T.length>0&&c.T.every((_,i)=>S.known[s.id+':'+ci+'t'+i]):!!f[m])};
+const TIERS=[[8,'black','Black border'],[7,'gold','Gold border'],[5,'silver','Silver border'],[3,'bronze','Bronze border']];
+const tierOf=(s,ci)=>{const n=chalDone(s,ci).filter(Boolean).length;return TIERS.find(t=>n>=t[0])||null};
+const isMaster=s=>!!S.gfl[s.id]&&s.ch.every((_,i)=>tierOf(s,i)?.[1]==='black');
+const masterIds=()=>SUB.filter(isMaster).map(s=>s.id).join(' ');
+const masterTitles=ids=>String(ids||'').split(' ').map(id=>SUB.find(s=>s.id===id)).filter(Boolean).map(s=>s.name+' Master');
+function flawless(mode,key){key=key||sub.id+':'+cur;const f=S.flaw[key]=S.flaw[key]||{};if(f[mode])return;f[mode]=1;save();const t=tierOf(sub,cur);if(t)setTimeout(()=>pop(t[2]+' progress: '+CHAL.find(c=>c[0]===mode)[1]+' cleared'),400)}
+function tile(s,ci,link){const c=s.ch[ci],m=mastery(s,ci),tag=link?'a':'div',tr=tierOf(s,ci);
+  return `<${tag} class="tile${tr?' brd-'+tr[1]:''}" ${link?`href="#${s.id}-${ci+1}"`:''} style="--c:${col(s,ci)};--i:${ci}" aria-label="Chapter ${ci+1}: ${strip(c.t)}, ${Math.round(m*100)}% mastered${tr?', '+tr[2]:''}"><span class="no">${ci+1}</span><span class="st">${starStr(stars(m))}</span>${s.sym===false?"":`<b class="sym">${c.s}</b>`}<span class="nm">${c.t}</span><span class="bar"><i style="width:${m*100}%"></i></span></${tag}>`}
 
 const MODES=[['learn','Learn'],['path','Guided path'],['cards','Flashcards'],['quiz','Quiz'],['type','Type it'],['match','Match'],['tf','True or false'],['gap','Fill the gap']];
 const HOW=[['Learn','Key ideas for each chapter, condensed. Finishing a lesson earns 25 XP.'],['Guided path','Learn a chapter a few key points at a time, with a quick check after each part and a final review that brings back anything you missed.'],['Flashcards','Flip with Space. Mark what you know; the rest come back around.'],['Quiz','Multiple choice with combos up to ×2. Unmastered questions come first, and correct answers fill the tile.'],['Type it','See a definition, type the term. Recall with no options to lean on is the strongest practice.'],['Match','Pair six terms with their definitions against the clock. Beat your best time.'],['True or false','Rapid calls on whether a term and definition belong together.'],['Fill the gap','A key phrase is missing from a lesson. Pick what fits, so you learn ideas in context.'],['Mixed and speed rounds','Questions from every chapter, shuffled. Mixing topics makes you pick the right idea, not just recall the last one.'],['Mock exams','Timed, exam-style tests with fresh numbers every attempt. No feedback until you submit; then you get a grade, a topic breakdown and worked solutions.']];
@@ -550,22 +566,22 @@ function library(){const p=me(),l=lvl(S.xp),got=S.xp-need(l),span=need(l+1)-need
   app.innerHTML=`<section class="band hero home"><div class="wrap">
   <div class="homehead"><span class="mark" aria-hidden="true">${mk.map((c,i)=>`<i style="--c:${c};--i:${i}"></i>`).join('')}</span>
    <div><p class="kick">Your study table</p><h1 class="word">Study<span>Quest</span></h1><p class="tag">Every chapter is a tile. Study it seven ways, fill it up, and climb the leaderboard.</p></div>
-   <a class="pcard" href="#account" aria-label="${esc(p.name)}: ${rank()}, level ${l}. Open accounts">${avatar(p)}<span class="pc-main"><b>${esc(p.name)}</b><span>${rank()} · Level ${l}</span><span class="pc-bar"><i style="width:${100*got/span}%"></i></span><small>${got} / ${span} XP to level ${l+1}</small></span>
+   <a class="pcard" href="#account" aria-label="${esc(p.name)}: ${rank()}, level ${l}. Open accounts">${avatar(p)}<span class="pc-main"><b>${esc(p.name)}</b><span>${rank()} · Level ${l}</span>${masterTitles(masterIds()).map(t=>`<span class="ttl">🏅 ${t}</span>`).join('')}<span class="pc-bar"><i style="width:${100*got/span}%"></i></span><small>${got} / ${span} XP to level ${l+1}</small></span>
     <span class="pc-stats"><span><b>${curStreak(S)}</b>day streak</span><span><b>${starsAll()}</b>stars</span><span><b>${S.xp}</b>XP</span></span></a></div>
   <h2 class="hh">Pick a subject</h2>
-  <nav class="portals" aria-label="Subjects">${SUB.map((s,i)=>{const m=subMastery(s);return `<a class="portal" data-s="${s.id}" href="#${s.id}" style="--i:${i}"><span class="pt-top"><span>${s.course||''}</span><b>${Math.round(m*100)}%</b></span><b class="pt-name">${s.name}</b>
-   <span class="pt-tiles" aria-hidden="true">${s.ch.map((c,ci)=>`<i style="--c:${col(s,ci)};--f:${mastery(s,ci)*100}%">${s.sym===false?ci+1:c.s}</i>`).join('')}</span><span class="pt-foot">${s.ch.length} chapters<span class="bar"><i style="width:${m*100}%"></i></span></span></a>`}).join('')}</nav></div></section>
+  <nav class="portals" aria-label="Subjects">${SUB.map((s,i)=>{const m=subMastery(s);return `<a class="portal${isMaster(s)?' master':''}" data-s="${s.id}" href="#${s.id}" style="--i:${i}"><span class="pt-top"><span>${s.course||''}</span><b>${Math.round(m*100)}%</b></span><b class="pt-name">${s.name}</b>${isMaster(s)?'<span class="ttl">🏅 Mastered</span>':''}
+   <span class="pt-tiles" aria-hidden="true">${s.ch.map((c,ci)=>`<i class="${tierOf(s,ci)?'brd-'+tierOf(s,ci)[1]:''}" style="--c:${col(s,ci)};--f:${mastery(s,ci)*100}%">${s.sym===false?ci+1:c.s}</i>`).join('')}</span><span class="pt-foot">${s.ch.length} chapters<span class="bar"><i style="width:${m*100}%"></i></span></span></a>`}).join('')}</nav></div></section>
   <section class="band"><div class="wrap"><div class="lbhead"><h2>🏆 Top players</h2><a class="btn alt ink" href="#leaders">Full leaderboard</a></div><div id="lbbox" data-n="5">${lbBox(5)}</div></div></section>`}
 
 // Global leaderboard (public site only): accounts that opt in post their name and scores to lb/<browser uid>_<account id>.
 // shortcut: scores are self-reported and a password account used on two devices shows twice; fine for a class board, score server-side if cheating matters.
 let lbC=null,cloudTried=false;const lbSent={},lbOn=()=>!!(db&&db.top),lbId=p=>uid+'_'+p.id;
-async function lbPut(p,force){if(!lbOn()||!p.lb)return;const e={name:p.name.slice(0,24),xp:Math.min(Math.round(S.xp),1e7),stars:starsAll(),streak:curStreak(S),t:Date.now()},k=JSON.stringify([e.name,e.xp,e.stars,e.streak]);
+async function lbPut(p,force){if(!lbOn()||!p.lb)return;const e={name:p.name.slice(0,24),xp:Math.min(Math.round(S.xp),1e7),stars:starsAll(),streak:curStreak(S),t:Date.now()},mi=masterIds();if(mi)e.m=mi;const k=JSON.stringify([e.name,e.xp,e.stars,e.streak,mi]);
   if(!force&&lbSent[p.id]===k)return;await db.doc('lb/'+lbId(p)).set(e);lbSent[p.id]=k;lbC=null}
 const lbDel=p=>lbOn()?db.doc('lb/'+lbId(p)).delete().then(()=>{delete lbSent[p.id];lbC=null}):Promise.resolve();
-async function lbRows(){try{lbC={t:Date.now(),rows:(await db.top(50)).map(r=>({id:String(r.id),name:String(r.name||'Player').slice(0,24),xp:Math.max(0,Number(r.xp)||0),stars:Math.max(0,Number(r.stars)||0),streak:Math.max(0,Number(r.streak)||0)}))}}
+async function lbRows(){try{lbC={t:Date.now(),rows:(await db.top(50)).map(r=>({id:String(r.id),name:String(r.name||'Player').slice(0,24),xp:Math.max(0,Number(r.xp)||0),stars:Math.max(0,Number(r.stars)||0),streak:Math.max(0,Number(r.streak)||0),m:typeof r.m==='string'?r.m.slice(0,60):''}))}}
   catch(e){lbC={t:Date.now(),err:String(e&&e.code||e)}}} // every field comes from other people: coerce here, escape when drawing
-const lbList=(rows,n)=>`<ol class="lb">${rows.slice(0,n).map((r,i)=>`<li class="${A.list.some(p=>lbId(p)===r.id)?'me':''}" style="--i:${i}"><span class="lbn">${i+1}</span><span class="av" style="--h:${hueOf(r.id)}" aria-hidden="true">${esc((r.name.trim()[0]||'?').toUpperCase())}</span><span class="lbw"><b>${esc(r.name)}</b><small>Level ${lvl(r.xp)} · ${RANKS[Math.min(lvl(r.xp)-1,RANKS.length-1)]}</small></span><span class="lbs"><b>${r.xp}</b> XP<small>${r.stars} ★ · ${r.streak}-day streak</small></span></li>`).join('')}</ol>`;
+const lbList=(rows,n)=>`<ol class="lb">${rows.slice(0,n).map((r,i)=>`<li class="${A.list.some(p=>lbId(p)===r.id)?'me':''}" style="--i:${i}"><span class="lbn">${i+1}</span><span class="av" style="--h:${hueOf(r.id)}" aria-hidden="true">${esc((r.name.trim()[0]||'?').toUpperCase())}</span><span class="lbw"><b>${esc(r.name)}</b>${masterTitles(r.m).map(t=>`<span class="ttl">${esc(t)}</span>`).join('')}<small>Level ${lvl(r.xp)} · ${RANKS[Math.min(lvl(r.xp)-1,RANKS.length-1)]}</small></span><span class="lbs"><b>${r.xp}</b> XP<small>${r.stars} ★ · ${r.streak}-day streak</small></span></li>`).join('')}</ol>`;
 function lbBox(n){if(!lbOn())return `<p class="note">${db?(window.SQ_HOSTED?'This page loaded an older version. Refresh it (Ctrl+F5) to see the leaderboard.':'The leaderboard is on the public StudyQuest site.'):cloudTried||!window.claude?.use?'The leaderboard needs cloud sync, which isn’t available here right now.':'Connecting…'}</p>`;
   if(!lbC||Date.now()-lbC.t>6e4){lbRows().then(()=>{const b=$('#lbbox');if(b)b.innerHTML=lbBox(+b.dataset.n)});return '<p class="note">Loading the leaderboard…</p>'} // cached for a minute to spare the free read quota
   if(lbC.err)return `<p class="note">${/permission/i.test(lbC.err)?'The leaderboard isn’t switched on yet.':'Couldn’t load the leaderboard. Try again in a minute.'}</p>`;
@@ -592,10 +608,12 @@ function subject(){const s=sub,nm=missIn(s).length;
 
 let sub=SUB[0],cur=0,tab='learn',fc=null,tp=null,mt=null,run=null,timer=0;
 const C=()=>sub.ch[cur],tid=i=>sub.id+':'+cur+'t'+i;
+function chalStrip(){const d=chalDone(sub,cur),n=d.filter(Boolean).length,t=tierOf(sub,cur),nx=TIERS.slice().reverse().find(x=>x[0]>n);
+  return `<div class="chal" aria-label="Border challenges: ${n} of 8 cleared"><span class="chalt ${t?'brd-'+t[1]:''}">${t?t[2]:'No border yet'} · ${n}/8${nx?' · '+(nx[0]-n)+' more for '+nx[2].toLowerCase():''}</span>${CHAL.map(([m,l,h],i)=>`<button class="chb${d[i]?' on':''}" data-tab="${m}" title="${h}">${d[i]?'✓':'○'} ${l}</button>`).join('')}</div>`}
 function chapter(){clearInterval(timer);mt=null;const c=C(),m=mastery(sub,cur),kn=c.T.filter((_,i)=>S.known[tid(i)]).length;
   app.innerHTML=`<section class="band hero chead"><div class="wrap">
   <a class="back" href="#${sub.id}">← ${sub.name}</a>
-  <div class="chtop">${tile(sub,cur)}<div><h1>${c.t}</h1><p class="meta">Chapter ${cur+1} · ${(sub.units[c.u]||[''])[0]} · ${Math.round(m*100)}% mastered · ${kn}/${c.T.length} cards known${S.read[sub.id+':'+cur]?' · lesson done':''}</p></div></div>
+  <div class="chtop">${tile(sub,cur)}<div><h1>${c.t}</h1><p class="meta">Chapter ${cur+1} · ${(sub.units[c.u]||[''])[0]} · ${Math.round(m*100)}% mastered · ${kn}/${c.T.length} cards known${S.read[sub.id+':'+cur]?' · lesson done':''}</p>${chalStrip()}</div></div>
   <div class="tabs" role="tablist">${MODES.map(t=>`<button role="tab" data-tab="${t[0]}" aria-selected="${tab===t[0]}">${t[1]}</button>`).join('')}</div>
   </div></section><section class="band" style="--c:${col(sub,cur)}"><div class="wrap" id="pane"></div></section>`;
   pane();const t=$('[aria-selected=true]');if(t)t.scrollIntoView({block:'nearest',inline:'nearest'})}
@@ -633,7 +651,7 @@ function pane(){const c=C(),p=$('#pane'),rd=S.read[sub.id+':'+cur];
   if(tab==='gap'){const n=bolds().length;p.innerHTML=intro('Fill the gap',`A key phrase is blanked out of a lesson point. Pick what fills it. ${n} key phrases in this chapter.`,'Seeing ideas in their sentence builds connections that bare terms miss.','data-go="gap"',n<4)}}
 
 // Type it
-function typeAsk(){const c=C();if(tp.i>=tp.deck.length){$('#pane').innerHTML=`<div class="narrow"><h2>Round done</h2><p class="big">${tp.score} / ${tp.deck.length}</p><div class="row"><button class="btn" data-act="type">Another round</button><button class="btn alt ink" data-tab="cards">Review flashcards</button></div></div>`;return}
+function typeAsk(){const c=C();if(tp.i>=tp.deck.length){if(tp.score===tp.deck.length&&!tp.ov&&tp.deck.length)flawless('type');$('#pane').innerHTML=`<div class="narrow"><h2>Round done</h2><p class="big">${tp.score} / ${tp.deck.length}</p><div class="row"><button class="btn" data-act="type">Another round</button><button class="btn alt ink" data-tab="cards">Review flashcards</button></div></div>`;return}
   const t=c.T[tp.deck[tp.i]];tp.ans=null;
   $('#pane').innerHTML=`<div class="narrow"><p class="note">Term ${tp.i+1} of ${tp.deck.length} · ${tp.score} right</p><div class="card back-side"><span class="face">${t[1]}</span><small>Type the term</small></div>
   <form id="typeform" class="row"><input class="ans" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your answer" placeholder="Type the term…"><button class="btn">Check</button><button type="button" class="btn alt ink" data-act="giveup">I don't know</button></form><div id="fb"></div></div>`;
@@ -657,7 +675,7 @@ function matchPick(j){const b=$(`[data-m="${j}"]`);if(!mt||b.disabled)return;
     for(const x of [ab,b])anim(x,[{transform:'scale(1)'},{transform:'scale(1.1)'},{transform:'scale(.92)'}],{duration:350});burstAt(b,14);if(--mt.left===0)setTimeout(matchDone,350)}
   else{mt.miss++;$('#mmiss').textContent=mt.miss;sfx.bad();for(const x of [ab,b]){x.classList.add('bad');shake(x);setTimeout(()=>x.classList.remove('bad'),400)}}}
 function matchDone(){clearInterval(timer);const t=+((Date.now()-mt.t0)/1000).toFixed(1),key=sub.id+':'+cur,best=S.match[key],nb=!best||t<best,miss=mt.miss;mt=null;
-  if(nb)S.match[key]=t;gain(miss?15:30);sfx.win();confetti(innerWidth/2,innerHeight/3,nb?120:60);
+  if(nb)S.match[key]=t;gain(miss?15:30);if(!miss)flawless('match',key);sfx.win();confetti(innerWidth/2,innerHeight/3,nb?120:60);
   $('#pane').innerHTML=`<div class="narrow"><h2>All matched!</h2><p class="big">${t}s</p><p>${miss} mistake${miss===1?'':'s'} · ${nb?'<b>New best time!</b>':'Best: '+best+'s'}</p><div class="row"><button class="btn" data-act="match">Play again</button><button class="btn alt ink" data-tab="tf">Try True or false</button></div></div>`}
 
 // Choice rounds: quiz, mixed, review, speed, true/false, fill the gap
@@ -686,7 +704,7 @@ function answer(k){if(!run||run.ans)return;run.ans=true;const q=run.qs[run.i],ok
   $$('.opt').forEach((b,j)=>{b.disabled=true;if(run.ch[j]===q.ok)b.classList.add('right');else if(j===k)b.classList.add('wrong')});
   if(ok){if(run.mode==='path'&&run.miss.has(q.id))run.fixed.add(q.id);run.score++;run.combo++;run.maxc=Math.max(run.maxc,run.combo);const p=(run.track?10:6)*mult(run.combo);run.xp+=p;if(run.track){S.best[q.id]=1;delete S.miss[q.id]}gain(p);
     sfx.ok(run.combo);burstAt($$('.opt')[k],run.combo>=5?40:16)}
-  else{if(run.combo>=3)pop('Combo broken');run.combo=0;if(run.mode==='path'){run.miss.add(q.id);if((run.tries[q.id]=(run.tries[q.id]||0)+1)<2)run.qs.push(q)}if(run.track){S.miss[q.id]=1;save()}sfx.bad()}
+  else{if(run.combo>=3)pop('Combo broken');run.combo=0;if(run.mode==='path'){run.miss.add(q.id);S.pathx[gpKey()]=1;if((run.tries[q.id]=(run.tries[q.id]||0)+1)<2)run.qs.push(q)}if(run.track){S.miss[q.id]=1;save()}sfx.bad()}
   const g=$('.gap');if(g){g.textContent=strip(q.ok);g.style.color='inherit'}
   const last=run.mode!=='speed'&&run.i+1>=run.qs.length;
   $('#fb').innerHTML=`<div class="fb${ok?'':' no'}"><b>${ok?'Correct!':'Not quite.'}</b>${ok||q.opts?'':` Answer: ${q.ok}`}<p>${q.long?'':q.x||''}</p>${!ok&&run.mode==='path'?gpHint(q):''}${q.img&&q.img.w==='a'?fig(q.img.f):''}<div class="row"><button class="btn" data-act="next">${last?(run.mode==='path'?'Continue':'See results'):'Next'} (Enter)</button></div></div>`;
@@ -696,7 +714,7 @@ function next(){if(!run)return;run.i++;if(run.mode==='gauntlet'){S.gnt[sub.id]={
 function finish(){clearInterval(timer);if(!run)return;const r=run;run=null;if(r.mode==='path')return gpDone(r);let note='';if(r.mode==='gauntlet'){delete S.gnt[sub.id];save()}
   if(r.mode==='speed'&&r.score>(S.speed[sub.id]||0)){S.speed[sub.id]=r.score;note='New personal best!';save()}
   const n=r.mode==='speed'?r.i+(r.ans?1:0):r.qs.length,inCh=['quiz','tf','gap'].includes(r.mode),nm=missIn(sub).length;
-  if(r.mode!=='speed'&&r.score===n){gain(20);note='Perfect run: +20 bonus XP!'}
+  if(r.mode!=='speed'&&r.score===n){gain(20);note='Perfect run: +20 bonus XP!';if(['quiz','tf','gap'].includes(r.mode))flawless(r.mode);if(r.mode==='gauntlet'&&!S.gfl[sub.id]){S.gfl[sub.id]=1;save();note+=' Flawless Gauntlet!'}}
   const great=note||r.score>=n*.7;setTimeout(great?sfx.win:sfx.done,150);if(great)setTimeout(()=>confetti(innerWidth/2,innerHeight/3,note?140:70),200);
   app.innerHTML=`<section class="band"><div class="wrap narrow"><h2>${r.mode==='speed'?'Time!':r.mode==='gauntlet'?'Gauntlet complete!':'Round complete'}</h2>
   <p class="big">${r.score}${r.mode==='speed'?'':' / '+n}</p>${note?`<p><b>${note}</b></p>`:''}
@@ -712,7 +730,7 @@ function gpBuild(){const c=C(),pool=sub.P[cur],used=new Set(),steps=[],n=Math.ce
   for(let k=0;k<n;k++){const L=c.L.slice(k*3,k*3+3),w=gpWords(L),free=pool.filter(q=>!used.has(q.id)),rel=free.filter(q=>w.some(x=>hay(q).includes(x)));
     const qs=[...ord(rel),...ord(free.filter(q=>!rel.includes(q)))].slice(0,3); // questions about this part's bold terms first
     qs.forEach(q=>used.add(q.id));steps.push({k:'learn',L,part:k});if(qs.length)steps.push({k:'check',qs,part:k})}
-  steps.push({k:'review'});return {key:gpKey(),steps,i:Math.min(S.path[gpKey()]||0,steps.length),wrong:[]}}
+  steps.push({k:'review'});const i=Math.min(S.path[gpKey()]||0,steps.length);if(!i)delete S.pathx[gpKey()];return {key:gpKey(),steps,i,wrong:[]}}
 console.assert((()=>{const g=gpBuild(),q=g.steps.flatMap(s=>s.qs||[]);return g.steps.at(-1).k==='review'&&new Set(q.map(x=>x.id)).size===q.length&&g.steps.filter(s=>s.k==='learn').flatMap(s=>s.L).length===C().L.length&&g.steps.every((s,i)=>s.k!=='check'||g.steps[i-1].k==='learn')})(),'guided path self-check');
 function gpPane(p){if(!gp||gp.key!==gpKey())gp=gpBuild();const st=gp.steps,s=st[gp.i],parts=st.filter(x=>x.k==='learn').length;
   const rail=`<ol class="gprail" aria-label="Path progress">${st.map((x,i)=>`<li class="${i<gp.i?'done':i===gp.i?'now':''} ${x.k}"${i===gp.i?' aria-current="step"':''}>${x.k==='learn'?'Learn '+(x.part+1):x.k==='check'?'Check':'Review'}</li>`).join('')}</ol>`;
@@ -732,7 +750,7 @@ const gpHint=q=>{const w=new Set(strip(q.q+' '+q.ok).toLowerCase().match(/[a-z0-
 function gpDone(r){const s=gp.steps[gp.i],first=r.qs.slice(0,r.n0),missed=first.filter(q=>r.miss.has(q.id)),right1=r.n0-missed.length,carried=first.filter(q=>gp.wrong.includes(q)&&!r.miss.has(q.id)).length;
   gp.wrong=[...gp.wrong.filter(q=>!first.includes(q)),...missed]; // right on its first ask this round clears it; missed again keeps it
   const shaky=s.k==='review'&&gp.wrong.length,last=gp.i+1>=gp.steps.length&&!shaky;let bonus='';
-  if(!shaky)gp.i++;S.path[gpKey()]=gp.i;if(last&&!S.read[gpKey()]){S.read[gpKey()]=1;gain(25);bonus='Lesson complete: +25 XP'}save();
+  if(!shaky)gp.i++;S.path[gpKey()]=gp.i;if(last&&!S.pathx[gpKey()])flawless('path');if(last&&!S.read[gpKey()]){S.read[gpKey()]=1;gain(25);bonus='Lesson complete: +25 XP'}save();
   const perfect=!missed.length,nx=gp.steps[gp.i];setTimeout(perfect?sfx.win:sfx.done,150);if(perfect)setTimeout(()=>confetti(innerWidth/2,innerHeight/3,60),200);
   app.innerHTML=`<section class="band" style="--c:${col(sub,cur)}"><div class="wrap narrow"><h2>${perfect?'Nailed it!':shaky?'Almost there':'Good work'}</h2>
   <p class="big">${right1} / ${r.n0}</p><p class="note">right on the first try${carried?` · ${carried} earlier miss${carried>1?'es':''} now cleared`:''}</p>${bonus?`<p><b>${bonus}</b></p>`:''}
@@ -840,13 +858,13 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-go],[data-tab],
   else if(a==='redeck'){fc=null;pane()}
   else if(a==='type'){tp={deck:shuf(c.T.map((_,i)=>i)).slice(0,10),i:0,score:0,ans:null};typeAsk()}
   else if(a==='giveup')grade(true);
-  else if(a==='override'){if(tp.ans===false){tp.ans=true;credit(tp.deck[tp.i])}tp.i++;typeAsk()}
+  else if(a==='override'){if(tp.ans===false){tp.ans=true;tp.ov=1;credit(tp.deck[tp.i])}tp.i++;typeAsk()}
   else if(a==='tnext'){tp.i++;typeAsk()}
   else if(a==='match')matchStart();
   else if(a==='gpgo'){gp.i++;S.path[gpKey()]=gp.i;save();const n=gp.steps[gp.i];n&&n.k==='check'?gpQuiz():chapter()}
   else if(a==='gpq')gpQuiz();
   else if(a==='gpback'){gp.i=Math.max(0,gp.i-2);S.path[gpKey()]=gp.i;save();chapter()}
-  else if(a==='gpre'){gp.i=0;gp.wrong=[];S.path[gpKey()]=0;save();chapter()}
+  else if(a==='gpre'){gp.i=0;gp.wrong=[];S.path[gpKey()]=0;delete S.pathx[gpKey()];save();chapter()}
   else if(a==='gpnext')chapter();
   else if(a==='gpskip'){gp.i++;S.path[gpKey()]=gp.i;if(!S.read[gpKey()]){S.read[gpKey()]=1;gain(25)}save();chapter()}
   else if(a==='next')next();
