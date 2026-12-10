@@ -100,6 +100,7 @@ a.tile:hover{transform:translateY(-3px)}
 .gprail li.done::after,.gprail li.now::after{background:var(--ok)}
 .gprail li.now{color:var(--ink);font-weight:700}.gprail li.now::before{border-color:var(--acc);background:var(--acc);box-shadow:0 0 0 5px color-mix(in srgb,var(--acc) 25%,transparent)}
 .gprail li.check:not(.now):not(.done),.gprail li.review:not(.now):not(.done){font-weight:500}
+.gphd{display:flex;align-items:center;gap:12px;margin:0 0 12px}.gphd .gpk{margin:0}
 .gpcard{animation:rise .45s cubic-bezier(.2,.8,.3,1)}.gpk{font:700 12px/1 Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--acc);margin:0 0 12px}
 .gphint{margin:10px 0 0;padding:10px 14px;border-radius:10px;background:color-mix(in srgb,var(--c) 22%,var(--card));font-size:15px}.gpm{margin:10px 0 14px}.gpm .gphint{margin-top:4px}
 .gpfix{display:inline-block;margin-inline-start:6px;padding:1px 8px;border-radius:99px;background:var(--ok);color:#fff;font-size:11px;font-weight:700}
@@ -691,13 +692,13 @@ function start(mode){if(mode==='gnew'){delete S.gnt[sub.id];mode='gauntlet'}cons
     if(r<lastR&&r<=5&&r>0)sfx.tick();lastR=r;if(r<=0)finish()},250);
   ask()}
 const mult=c=>1+Math.min(Math.max(c-1,0),4)*.25;
-function ask(){const q=run.qs[run.i];run.ans=false;run.ch=q.opts||shuf([q.ok,...q.bad]);const sp=run.mode==='speed',n=run.qs.length;
+function ask(){sayStop();const q=run.qs[run.i];run.ans=false;run.ch=q.opts||shuf([q.ok,...q.bad]);const sp=run.mode==='speed',n=run.qs.length;
   app.innerHTML=`<section class="band" style="--c:${col(sub,q.c)}"><div class="wrap narrow">
   <div class="qtop"><button class="btn alt ink" data-act="quit" style="min-height:40px;padding:6px 14px">Quit</button>
   <span>${sp?`<b id="tm">${Math.ceil((run.end-Date.now())/1000)}s</b> · ${run.score} correct`:`Question ${run.i+1} of ${n}`}</span>
   <span class="sp combo${run.combo>1?' hot':''}">${run.combo>1?'Combo ×'+mult(run.combo)+(run.combo>=5?' · on fire!':''):''}</span></div>
   <div class="prog"><i style="width:${sp?Math.max(0,(run.end-Date.now())/600):100*run.i/n}%"></i></div>
-  <div class="qcard"><p class="qch">${run.mode==='path'?(run.i>=run.n0?'Second try · ':'Quick check · '):run.mode==='tf'?'True or false · ':run.mode==='gap'?'Fill the gap · ':run.mode==='gauntlet'?'The Gauntlet · ':''}Chapter ${q.c+1} · ${sub.ch[q.c].t}</p><h2 class="${q.long?'long':''}">${q.q}</h2>${q.img&&q.img.w==='q'?fig(q.img.f):''}
+  <div class="qcard"><p class="qch">${run.mode==='path'?(run.i>=run.n0?'Second try · ':'Quick check · '):run.mode==='tf'?'True or false · ':run.mode==='gap'?'Fill the gap · ':run.mode==='gauntlet'?'The Gauntlet · ':''}Chapter ${q.c+1} · ${sub.ch[q.c].t}</p><h2 class="${q.long?'long':''}">${q.q}</h2>${run.mode==='path'&&TTS?`<div class="gphd"><button class="say" data-say="qsay" aria-pressed="false">▶ Listen</button></div><div id="qsay" hidden><p>${q.q}</p>${run.ch.map((a,k)=>`<p>Choice ${k+1}: ${a}</p>`).join('')}</div>`:''}${q.img&&q.img.w==='q'?fig(q.img.f):''}
   <div class="opts${q.opts?' two':''}">${run.ch.map((a,k)=>`<button class="opt" data-k="${k}" style="--i:${k+2}"><kbd>${q.opts?a[0]:k+1}</kbd><span>${a}</span></button>`).join('')}</div>
   <div id="fb"></div></div></div></section>`}
 function answer(k){if(!run||run.ans)return;run.ans=true;const q=run.qs[run.i],ok=run.ch[k]===q.ok;
@@ -732,10 +733,10 @@ function gpBuild(){const c=C(),pool=sub.P[cur],used=new Set(),steps=[],n=Math.ce
     qs.forEach(q=>used.add(q.id));steps.push({k:'learn',L,part:k});if(qs.length)steps.push({k:'check',qs,part:k})}
   steps.push({k:'review'});const i=Math.min(S.path[gpKey()]||0,steps.length);if(!i)delete S.pathx[gpKey()];return {key:gpKey(),steps,i,wrong:[]}}
 console.assert((()=>{const g=gpBuild(),q=g.steps.flatMap(s=>s.qs||[]);return g.steps.at(-1).k==='review'&&new Set(q.map(x=>x.id)).size===q.length&&g.steps.filter(s=>s.k==='learn').flatMap(s=>s.L).length===C().L.length&&g.steps.every((s,i)=>s.k!=='check'||g.steps[i-1].k==='learn')})(),'guided path self-check');
-function gpPane(p){if(!gp||gp.key!==gpKey())gp=gpBuild();const st=gp.steps,s=st[gp.i],parts=st.filter(x=>x.k==='learn').length;
+function gpPane(p){sayStop();if(!gp||gp.key!==gpKey())gp=gpBuild();const st=gp.steps,s=st[gp.i],parts=st.filter(x=>x.k==='learn').length;
   const rail=`<ol class="gprail" aria-label="Path progress">${st.map((x,i)=>`<li class="${i<gp.i?'done':i===gp.i?'now':''} ${x.k}"${i===gp.i?' aria-current="step"':''}>${x.k==='learn'?'Learn '+(x.part+1):x.k==='check'?'Check':'Review'}</li>`).join('')}</ol>`;
   if(!s)return p.innerHTML=`${rail}<div class="narrow gpcard"><h2>Path complete 🎉</h2><p>You worked through every part of this chapter and reviewed it. Keep filling the tile with Quiz, Type it and Match.</p><div class="row"><button class="btn" data-act="gpre">Start over</button><button class="btn alt ink" data-tab="quiz">Take the chapter quiz</button></div></div>`;
-  if(s.k==='learn'){const nx=st[gp.i+1];p.innerHTML=`${rail}<div class="narrow gpcard"><p class="gpk">Part ${s.part+1} of ${parts}</p><ol class="learn">${s.L.map((x,i)=>`<li style="--i:${i}">${eqChips(x,C().EQ)}</li>`).join('')}</ol>
+  if(s.k==='learn'){const nx=st[gp.i+1];p.innerHTML=`${rail}<div class="narrow gpcard"><div class="gphd"><p class="gpk">Part ${s.part+1} of ${parts}</p>${TTS?'<button class="say" data-say="gpl" aria-pressed="false">▶ Listen</button>':''}</div><ol class="learn" id="gpl">${s.L.map((x,i)=>`<li style="--i:${i}">${eqChips(x,C().EQ)}</li>`).join('')}</ol>
     <div class="row"><button class="btn" data-act="gpgo">${nx&&nx.k==='check'?`Quick check · ${nx.qs.length} question${nx.qs.length>1?'s':''}`:'Continue'}</button>${gp.i>0?'<button class="btn alt ink" data-act="gpback">Previous part</button>':''}</div></div>`}
   else p.innerHTML=`${rail}<div class="narrow gpcard"><h2>${s.k==='check'?'Quick check: part '+(s.part+1):'Final review'}</h2><p>${s.k==='check'?'A few questions on what you just read.':'Questions from the whole chapter, starting with any you missed along the way.'}</p><div class="row"><button class="btn" data-act="gpq">Start</button></div></div>`}
 function gpQuiz(){const s=gp.steps[gp.i];if(!s)return chapter();const seen=gp.steps.flatMap(x=>x.qs||[]);
