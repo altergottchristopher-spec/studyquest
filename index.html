@@ -42,7 +42,45 @@ a.tile:hover{transform:translateY(-3px)}
 .tile .no{font-weight:600;font-size:14px}.tile .st{position:absolute;top:8px;right:10px;font-size:13px;letter-spacing:1px}
 .tile .sym{font-size:clamp(30px,3.4vw,44px);margin-top:4px}.tile .nm{font-size:13px;line-height:1.25;flex:1}
 .tile .bar{height:6px;border-radius:9px;background:#10201e26;overflow:hidden;margin-top:6px}.tile .bar i{display:block;height:100%;background:var(--tink)}
-.subs{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}.subs .tile{min-height:170px}.subs .nm{font-size:15px}
+.home{position:relative;overflow:hidden;background:radial-gradient(900px 380px at 88% -12%,#ff5a3640,transparent 60%),linear-gradient(160deg,#0b3d3a,#062523 75%)}
+.home::before{content:"";position:absolute;inset:0;background:linear-gradient(#ffffff0c 1px,transparent 1px) 0 0/44px 44px,linear-gradient(90deg,#ffffff0c 1px,transparent 1px) 0 0/44px 44px;-webkit-mask:linear-gradient(#000,transparent 85%);mask:linear-gradient(#000,transparent 85%);pointer-events:none}
+.home .wrap{position:relative}
+.homehead{display:grid;grid-template-columns:auto 1fr auto;gap:20px 30px;align-items:center;margin-bottom:36px}
+.mark{display:grid;grid-template-columns:repeat(3,22px);gap:5px;transform:rotate(-8deg)}
+.mark i{width:22px;height:22px;border-radius:5px;background:var(--c);box-shadow:inset 0 -3px 0 #0002;animation:rise .5s cubic-bezier(.2,.8,.3,1) backwards;animation-delay:calc(var(--i)*60ms)}
+.kick{font:700 12px/1 Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#ff9b80!important;margin:0 0 10px!important}
+.word{font-size:clamp(40px,7vw,78px);letter-spacing:-.035em}.word span{color:#8fe3cf}
+.hero .tag{font-size:clamp(16px,1.6vw,19px);margin-top:12px}
+.pcard{display:grid;grid-template-columns:auto 1fr;gap:12px 14px;align-items:center;padding:16px 18px;border-radius:18px;background:#ffffff12;border:1px solid #ffffff26;color:#fff;text-decoration:none;width:min(330px,100%);transition:transform .2s,background .2s}
+.pcard:hover{transform:translateY(-2px);background:#ffffff1c}.pcard .av{width:52px;height:52px;font-size:24px}
+.pc-main{display:flex;flex-direction:column;gap:3px}.pc-main b{font:700 18px "Space Grotesk"}.pc-main span{color:#cfe3df;font-size:14px}.pc-main small{color:#9fc2bb;font-size:12px}
+.pc-bar{display:block;height:8px;border-radius:9px;background:#ffffff26;overflow:hidden;margin-top:4px}.pc-bar i{display:block;height:100%;background:linear-gradient(90deg,#8fe3cf,#ff5a36)}
+.pc-stats{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pc-stats span{padding:8px 10px;border-radius:12px;background:#0003;font-size:12px;color:#cfe3df;display:flex;flex-direction:column}.pc-stats b{font:700 20px "Space Grotesk";color:#fff}
+.hh{color:#fff;margin:0 0 14px}
+.portals{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:18px}
+.portal{position:relative;display:flex;flex-direction:column;gap:12px;padding:20px;border-radius:20px;background:linear-gradient(150deg,#13574f,#0a302d);color:#fff;text-decoration:none;border:1px solid #ffffff24;box-shadow:0 10px 30px #0005;transition:transform .25s,box-shadow .25s;animation:rise .5s cubic-bezier(.2,.8,.3,1) backwards;animation-delay:calc(var(--i)*90ms)}
+.portal:hover{transform:translateY(-4px);box-shadow:0 18px 40px #0007}
+.pt-top{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:#cfe3df}.pt-top b{font:700 15px "Space Grotesk";color:#fff}
+.pt-name{font:700 clamp(28px,3.4vw,40px)/1.05 "Space Grotesk"}
+.pt-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(34px,1fr));gap:5px}
+.pt-tiles i{display:grid;place-items:center;aspect-ratio:1;border-radius:6px;font:700 12px "Space Grotesk";font-style:normal;color:var(--tink);background:linear-gradient(to top,var(--c) var(--f),color-mix(in srgb,var(--c) 40%,transparent) 0);transition:transform .2s}
+.portal:hover .pt-tiles i{transform:translateY(-2px)}
+.pt-foot{display:flex;align-items:center;gap:12px;font-size:13px;color:#cfe3df}.pt-foot .bar{flex:1;height:6px;border-radius:9px;background:#ffffff26;overflow:hidden}.pt-foot .bar i{display:block;height:100%;background:#8fe3cf}
+.portal[data-s=biol150]{background:linear-gradient(150deg,#5a2150,#2a0f2a)}.portal[data-s=biol150] .pt-name{font-family:Fraunces,Georgia,serif;font-weight:600}
+.portal[data-s=biol150] .pt-tiles i{border-radius:4px 50% 4px 50%;font-family:Fraunces,Georgia,serif}.portal[data-s=biol150] .pt-foot .bar i{background:#ff9cc6}
+.lbb{padding:3px 12px!important}@media(max-width:600px){.lbb span:last-child{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+.lbhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.lb{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.lb li{display:grid;grid-template-columns:34px auto 1fr auto;gap:4px 12px;align-items:center;padding:10px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);animation:rise .4s backwards;animation-delay:calc(var(--i)*40ms)}
+.lb li.me{border-color:var(--acc);box-shadow:0 0 0 2px #ff5a3633}
+.lbn{font:700 18px "Space Grotesk";text-align:center;color:var(--mute)}.lb li:nth-child(-n+3) .lbn{font-size:24px}
+.lb li:nth-child(1) .lbn{color:#e0a400}.lb li:nth-child(2) .lbn{color:#98a6b0}.lb li:nth-child(3) .lbn{color:#c27a3a}
+.lbw{display:flex;flex-direction:column}.lbw b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lbw small,.lbs small{color:var(--mute);font-size:12px}
+.lbs{text-align:end;font-size:13px;color:var(--mute)}.lbs b{font:700 18px "Space Grotesk";color:var(--ink)}.lbs small{display:block}
+.lbme{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:22px;padding:14px 16px;border-radius:16px;background:#ffffff14;border:1px solid #ffffff26;max-width:760px}
+.lbme>div{flex:1;min-width:200px;display:flex;flex-direction:column}.lbme span{color:#cfe3df;font-size:14px}.lbme .av{width:44px;height:44px;font-size:20px}
+@media(max-width:760px){.homehead{grid-template-columns:auto 1fr}.pcard{grid-column:1/-1;width:100%}.mark{grid-template-columns:repeat(3,14px);gap:4px}.mark i{width:14px;height:14px;border-radius:4px}}
+@media(max-width:480px){.lb li{grid-template-columns:28px auto 1fr}.lbs{grid-column:3;text-align:start}}
 .legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:16px;font-size:14px;color:#d3e6e2}
 .legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--c);margin-inline-end:6px;vertical-align:-1px}
 .how{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:24px}
@@ -107,7 +145,7 @@ input.ans:focus{border-color:var(--ink);outline:none}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:10;overflow:hidden}
 .cf{position:absolute;width:9px;height:14px;border-radius:2px}
 /* Motion: staggered entrances, filling bars, feedback pops. All off under reduced motion. */
-.table .tile,.subs .tile,.learn li,.opt,.mc,.how>div{animation:rise .45s cubic-bezier(.2,.8,.3,1) backwards;animation-delay:calc(var(--i,0)*35ms)}
+.table .tile,.learn li,.opt,.mc,.how>div{animation:rise .45s cubic-bezier(.2,.8,.3,1) backwards;animation-delay:calc(var(--i,0)*35ms)}
 .tile .bar i{transform-origin:left;animation:grow .9s .25s cubic-bezier(.2,.8,.3,1) backwards}
 #pane>*,.qcard{animation:fade .3s ease-out}
 .opt.right{animation:pop .4s}
@@ -327,6 +365,7 @@ details.ref{margin-top:28px;padding:12px 16px;border-radius:12px;background:var(
     <span><b id="stk">0</b>-day streak</span>
     <span><b id="str">0</b> ★</span>
     <button class="sndb" id="snd" aria-pressed="true">Sound on</button>
+    <a class="acctb lbb" href="#leaders" title="Leaderboard"><span aria-hidden="true">🏆</span><span>Leaders</span></a>
     <a class="acctb" id="acct" href="#account" title="Accounts"><span class="av" id="acav"></span><span id="acnm"></span></a>
   </div>
 </header>
@@ -372,7 +411,7 @@ let S=readS(A.active),db=null,uid=null,pend=null,pendT=0;
 const ucol=()=>db.collection('data/users/'+uid),putLocal=()=>{try{localStorage.setItem(pkey(A.active),JSON.stringify(S))}catch(e){}};
 const flush=()=>{clearTimeout(pendT);const f=pend;pend=null;return f?f().catch(()=>{}):Promise.resolve()};
 const save=()=>{S.t=Date.now();putLocal();if(!db)return;const id=A.active,p=A.list.find(q=>q.id===id),j=JSON.stringify(S),t=S.t;
-  clearTimeout(pendT);pend=()=>Promise.all([H?0:ucol().doc('p_'+id).set({j,t}),p&&p.h?pushPw(p,j,t):0]);pendT=setTimeout(flush,1500)}; // one write per pause, not per click
+  clearTimeout(pendT);pend=()=>Promise.all([H?0:ucol().doc('p_'+id).set({j,t}),p&&p.h?pushPw(p,j,t):0,p&&p.lb?lbPut(p).catch(()=>{}):0]);pendT=setTimeout(flush,1500)}; // one write per pause, not per click
 const saveA=()=>{try{localStorage.setItem(AK,JSON.stringify(A))}catch(e){}if(db&&!H)ucol().doc('accounts').set({list:A.list.map(({id,name})=>({id,name})),del:A.del}).catch(()=>{})};
 // Read both remote copies (private and password), keep the newest, then push only if this device is ahead of one of them.
 async function pullS(){if(!db)return;const p=me();let best=null,pt=Infinity,wt=Infinity; // Infinity = unknown, so never push over it
@@ -480,8 +519,9 @@ function gain(n){n=Math.round(n);const b=lvl(S.xp);S.xp+=n;touch();save();hud();
   const x=$('.xp');x.classList.remove('bump');void x.offsetWidth;x.classList.add('bump');
   if(lvl(S.xp)>b){pop('Level up! '+lvl(S.xp)+' · '+rank(),1);setTimeout(sfx.level,250);confetti(innerWidth/2,90,110)}}
 function hud(){const l=lvl(S.xp);$('#lv').textContent=l;$('#xpb').style.width=(100*(S.xp-need(l))/(need(l+1)-need(l)))+'%';$('#xpt').textContent=S.xp+' XP';
-  const y=new Date();y.setDate(y.getDate()-1);$('#stk').textContent=(S.last===day(new Date())||S.last===day(y))?S.streak:0;
-  $('#str').textContent=SUB.reduce((a,s)=>a+s.ch.reduce((b,_,i)=>b+stars(mastery(s,i)),0),0)}
+  $('#stk').textContent=curStreak(S);$('#str').textContent=starsAll()}
+const curStreak=s=>{const y=new Date();y.setDate(y.getDate()-1);return (s.last===day(new Date())||s.last===day(y))?s.streak:0}; // a streak only counts if you studied today or yesterday
+const starsAll=()=>SUB.reduce((a,s)=>a+s.ch.reduce((b,_,i)=>b+stars(mastery(s,i)),0),0);
 
 function tile(s,ci,link){const c=s.ch[ci],m=mastery(s,ci),tag=link?'a':'div';
   return `<${tag} class="tile" ${link?`href="#${s.id}-${ci+1}"`:''} style="--c:${col(s,ci)};--i:${ci}" aria-label="Chapter ${ci+1}: ${strip(c.t)}, ${Math.round(m*100)}% mastered"><span class="no">${ci+1}</span><span class="st">${starStr(stars(m))}</span><b class="sym">${c.s}</b><span class="nm">${c.t}</span><span class="bar"><i style="width:${m*100}%"></i></span></${tag}>`}
@@ -489,8 +529,37 @@ function tile(s,ci,link){const c=s.ch[ci],m=mastery(s,ci),tag=link?'a':'div';
 const MODES=[['learn','Learn'],['cards','Flashcards'],['quiz','Quiz'],['type','Type it'],['match','Match'],['tf','True or false'],['gap','Fill the gap']];
 const HOW=[['Learn','Key ideas for each chapter, condensed. Finishing a lesson earns 25 XP.'],['Flashcards','Flip with Space. Mark what you know; the rest come back around.'],['Quiz','Multiple choice with combos up to ×2. Unmastered questions come first, and correct answers fill the tile.'],['Type it','See a definition, type the term. Recall with no options to lean on is the strongest practice.'],['Match','Pair six terms with their definitions against the clock. Beat your best time.'],['True or false','Rapid calls on whether a term and definition belong together.'],['Fill the gap','A key phrase is missing from a lesson. Pick what fits, so you learn ideas in context.'],['Mixed and speed rounds','Questions from every chapter, shuffled. Mixing topics makes you pick the right idea, not just recall the last one.'],['Mock exams','Timed, exam-style tests with fresh numbers every attempt. No feedback until you submit; then you get a grade, a topic breakdown and worked solutions.']];
 
-function library(){app.innerHTML=`<section class="band hero"><div class="wrap"><div class="herohead"><div><h1>Pick a subject</h1><p>Every chapter is a tile. Study it seven ways to fill it up. Rank: <b>${rank()}</b>.</p></div></div>
-  <nav class="subs" aria-label="Subjects">${SUB.map(s=>{const m=subMastery(s);return `<a class="tile" href="#${s.id}" style="--c:${(s.units[0]||['','#8fe3cf'])[1]}"><span class="no">${s.ch.length} chapters</span><span class="st">${Math.round(m*100)}%</span><b class="sym">${s.name}</b><span class="nm">${s.course||''}</span><span class="bar"><i style="width:${m*100}%"></i></span></a>`}).join('')}</nav></div></section>${howBand()}`}
+function library(){const p=me(),l=lvl(S.xp),got=S.xp-need(l),span=need(l+1)-need(l),mk=SUB.flatMap(s=>s.units.map(u=>u[1])).slice(0,9);
+  app.innerHTML=`<section class="band hero home"><div class="wrap">
+  <div class="homehead"><span class="mark" aria-hidden="true">${mk.map((c,i)=>`<i style="--c:${c};--i:${i}"></i>`).join('')}</span>
+   <div><p class="kick">Your study table</p><h1 class="word">Study<span>Quest</span></h1><p class="tag">Every chapter is a tile. Study it seven ways, fill it up, and climb the leaderboard.</p></div>
+   <a class="pcard" href="#account" aria-label="${esc(p.name)}: ${rank()}, level ${l}. Open accounts">${avatar(p)}<span class="pc-main"><b>${esc(p.name)}</b><span>${rank()} · Level ${l}</span><span class="pc-bar"><i style="width:${100*got/span}%"></i></span><small>${got} / ${span} XP to level ${l+1}</small></span>
+    <span class="pc-stats"><span><b>${curStreak(S)}</b>day streak</span><span><b>${starsAll()}</b>stars</span><span><b>${S.xp}</b>XP</span></span></a></div>
+  <h2 class="hh">Pick a subject</h2>
+  <nav class="portals" aria-label="Subjects">${SUB.map((s,i)=>{const m=subMastery(s);return `<a class="portal" data-s="${s.id}" href="#${s.id}" style="--i:${i}"><span class="pt-top"><span>${s.course||''}</span><b>${Math.round(m*100)}%</b></span><b class="pt-name">${s.name}</b>
+   <span class="pt-tiles" aria-hidden="true">${s.ch.map((c,ci)=>`<i style="--c:${col(s,ci)};--f:${mastery(s,ci)*100}%">${c.s}</i>`).join('')}</span><span class="pt-foot">${s.ch.length} chapters<span class="bar"><i style="width:${m*100}%"></i></span></span></a>`}).join('')}</nav></div></section>
+  <section class="band"><div class="wrap"><div class="lbhead"><h2>🏆 Top players</h2><a class="btn alt ink" href="#leaders">Full leaderboard</a></div><div id="lbbox" data-n="5">${lbBox(5)}</div></div></section>`}
+
+// Global leaderboard (public site only): accounts that opt in post their name and scores to lb/<browser uid>_<account id>.
+// shortcut: scores are self-reported and a password account used on two devices shows twice; fine for a class board, score server-side if cheating matters.
+let lbC=null,cloudTried=false;const lbSent={},lbOn=()=>!!(db&&db.top),lbId=p=>uid+'_'+p.id;
+async function lbPut(p,force){if(!lbOn()||!p.lb)return;const e={name:p.name.slice(0,24),xp:Math.min(Math.round(S.xp),1e7),stars:starsAll(),streak:curStreak(S),t:Date.now()},k=JSON.stringify([e.name,e.xp,e.stars,e.streak]);
+  if(!force&&lbSent[p.id]===k)return;await db.doc('lb/'+lbId(p)).set(e);lbSent[p.id]=k;lbC=null}
+const lbDel=p=>lbOn()?db.doc('lb/'+lbId(p)).delete().then(()=>{delete lbSent[p.id];lbC=null}):Promise.resolve();
+async function lbRows(){try{lbC={t:Date.now(),rows:(await db.top(50)).map(r=>({id:String(r.id),name:String(r.name||'Player').slice(0,24),xp:Math.max(0,Number(r.xp)||0),stars:Math.max(0,Number(r.stars)||0),streak:Math.max(0,Number(r.streak)||0)}))}}
+  catch(e){lbC={t:Date.now(),err:String(e&&e.code||e)}}} // every field comes from other people: coerce here, escape when drawing
+const lbList=(rows,n)=>`<ol class="lb">${rows.slice(0,n).map((r,i)=>`<li class="${A.list.some(p=>lbId(p)===r.id)?'me':''}" style="--i:${i}"><span class="lbn">${i+1}</span><span class="av" style="--h:${hueOf(r.id)}" aria-hidden="true">${esc((r.name.trim()[0]||'?').toUpperCase())}</span><span class="lbw"><b>${esc(r.name)}</b><small>Level ${lvl(r.xp)} · ${RANKS[Math.min(lvl(r.xp)-1,RANKS.length-1)]}</small></span><span class="lbs"><b>${r.xp}</b> XP<small>${r.stars} ★ · ${r.streak}-day streak</small></span></li>`).join('')}</ol>`;
+function lbBox(n){if(!lbOn())return `<p class="note">${db?'The leaderboard is on the public StudyQuest site.':cloudTried||!window.claude?.use?'The leaderboard needs cloud sync, which isn’t available here right now.':'Connecting…'}</p>`;
+  if(!lbC||Date.now()-lbC.t>6e4){lbRows().then(()=>{const b=$('#lbbox');if(b)b.innerHTML=lbBox(+b.dataset.n)});return '<p class="note">Loading the leaderboard…</p>'} // cached for a minute to spare the free read quota
+  if(lbC.err)return `<p class="note">${/permission/i.test(lbC.err)?'The leaderboard isn’t switched on yet.':'Couldn’t load the leaderboard. Try again in a minute.'}</p>`;
+  return lbC.rows.length?lbList(lbC.rows,n):'<p class="note">No one is on the board yet. Be the first!</p>'}
+function leaders(){const p=me();app.innerHTML=`<section class="band hero home"><div class="wrap"><p class="kick">Hall of fame</p><h1 class="word">Leaderboard</h1><p class="tag">The top 50 players on StudyQuest, ranked by XP.</p>
+  ${lbOn()?`<div class="lbme">${avatar(p)}<div><b>${esc(p.name)}</b><span>${p.lb?'You’re on the board. Your name, level, XP, stars and streak are public.':'Join to show your name, level, XP, stars and streak to everyone on StudyQuest. Change the name on the Accounts page.'}</span></div><button class="btn${p.lb?' alt':''}" data-lb="${p.lb?'off':'on'}">${p.lb?'Leave the board':'Join the board'}</button></div><p class="pwmsg" role="alert"></p>`:''}</div></section>
+  <section class="band"><div class="wrap narrow"><div id="lbbox" data-n="50">${lbBox(50)}</div></div></section>`}
+app.addEventListener('click',e=>{const b=e.target.closest('[data-lb]');if(!b)return;const p=me(),on=b.dataset.lb==='on';b.disabled=true;
+  if(on)p.lb=true;else delete p.lb;saveA();
+  (on?lbPut(p,true):lbDel(p)).then(()=>{sfx.tap();if(location.hash==='#leaders')leaders()})
+  .catch(()=>{if(on)delete p.lb;else p.lb=true;saveA();b.disabled=false;const m=$('.pwmsg');if(m)m.textContent='That didn’t work. The leaderboard may not be switched on yet.'})});
 const howBand=()=>`<section class="band"><div class="wrap how">${HOW.map(h=>`<div><h3>${h[0]}</h3><p>${h[1]}</p></div>`).join('')}</div></section>`;
 
 function subject(){const s=sub,nm=missIn(s).length;
@@ -681,6 +750,7 @@ function examSubmit(auto){if(!ex)return;
 
 function route(){clearInterval(timer);sayStop();run=null;tp=null;mt=null;ex=null;const h=location.hash.slice(1);
   if(h==='account'){account();return scrollTo(0,0)}
+  if(h==='leaders'){document.documentElement.dataset.sub='';leaders();return scrollTo(0,0)}
   const old=h.match(/^ch-(\d+)$/);if(old)return location.replace('#'+SUB[0].id+'-'+old[1]); // links from the chemistry-only version
   const m=h.match(/^([A-Za-z0-9]+)(?:-(\d+|exams))?$/),s=m&&SUB.find(x=>x.id===m[1]);document.documentElement.dataset.sub=s?s.id:'';
   if(s&&m[2]==='exams'&&s.exams){sub=s;examList()}
@@ -803,7 +873,7 @@ app.addEventListener('click',e=>{const x=e.target.closest('[data-ac]');if(!x)ret
   else if(c==='pwadd'||c==='pwx'){pwOpen=c==='pwadd';pwMsg='';account();$('#pp')?.focus()}
   else if(c==='pwdel'){if(!pwDel){pwDel=true;return account()}pwDel=false;pwRun(async()=>{await pwRemove();pwMsg='Password removed.'})}
   else if(c==='del'){if(delId!==id){delId=id;return account()}
-    try{localStorage.removeItem(pkey(id))}catch(e){}putKey(id,null);A.list=A.list.filter(p=>p.id!==id);A.del.push(id);saveA();if(db&&!H)ucol().doc('p_'+id).delete().catch(()=>{});delId=null;account()}});
+    const q=A.list.find(p=>p.id===id);if(q&&q.lb)lbDel(q).catch(()=>{});try{localStorage.removeItem(pkey(id))}catch(e){}putKey(id,null);A.list=A.list.filter(p=>p.id!==id);A.del.push(id);saveA();if(db&&!H)ucol().doc('p_'+id).delete().catch(()=>{});delId=null;account()}});
 app.addEventListener('submit',e=>{const f=e.target;if(pwBusy&&/^pw/.test(f.id))return;
   if(f.id==='pwset'){const u=$('#pu').value,a=$('#pp').value,b=$('#pp2').value;
     if(!/^[A-Za-z0-9_.-]{3,24}$/.test(u.trim()))return void($('.pwmsg').textContent='Usernames are 3–24 letters, numbers, dots, dashes or underscores.')
@@ -812,10 +882,10 @@ app.addEventListener('submit',e=>{const f=e.target;if(pwBusy&&/^pw/.test(f.id))r
   if(f.id==='pwin'){const u=$('#iu').value,a=$('#ip').value;return pwRun(()=>pwSignIn(u,a))}
   if(f.id==='newacct'){const n=$('#nn').value.trim().slice(0,24);if(!n)return;const id='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
     A.list.push({id,name:n});useAcct(id)}
-  else if(f.dataset.ren){const n=$('#rn').value.trim().slice(0,24),p=A.list.find(q=>q.id===f.dataset.ren);if(n&&p){p.name=n;saveA()}renId=null;acctUI();account()}});
+  else if(f.dataset.ren){const n=$('#rn').value.trim().slice(0,24),p=A.list.find(q=>q.id===f.dataset.ren);if(n&&p){p.name=n;saveA();if(p.lb&&p===me())lbPut(p).catch(()=>{})}renId=null;acctUI();account()}});
 console.assert(esc('<a href="x">')==='&#60;a href=&#34;x&#34;&#62;'&&pkey('p0')===K,'accounts self-check');
 sndUI();hud();acctUI();route();
-if(window.claude?.use)cloud().catch(()=>{});
+if(window.claude?.use)cloud().catch(()=>{}).finally(()=>{cloudTried=true;if(!db&&/^#?(leaders)?$/.test(location.hash))refresh()});
 }
 </script>
 </body>

@@ -7,7 +7,8 @@ const DB = {}, out = [], ok = (c, m) => out.push((c ? 'PASS ' : 'FAIL ') + m);
 const doc = p => ({ id: p.split('/').pop(),
   get: async () => ({ exists: p in DB, data: () => DB[p] && JSON.parse(DB[p]), metadata: { fromCache: false } }),
   set: async d => { DB[p] = JSON.stringify(d) }, delete: async () => { delete DB[p] }, acquire: async () => ({ acquired: true }) });
-const db = { doc, collection: c => ({ doc: id => doc(c + '/' + id) }) };
+const db = { doc, collection: c => ({ doc: id => doc(c + '/' + id) }),
+  top: async n => Object.keys(DB).filter(k => k.startsWith('lb/')).map(k => ({ id: k.slice(3), ...JSON.parse(DB[k]) })).sort((a, b) => b.xp - a.xp).slice(0, n) };
 window.mockClaude = () => ({ use: async n => n === 'db' ? db : n === 'user' ? { id: async () => 'u1' } : null });
 window.fakeLS = init => { const m = { ...init }; return { getItem: k => k in m ? m[k] : null, setItem: (k, v) => { m[k] = String(v) }, removeItem: k => { delete m[k] }, m } };
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -44,6 +45,17 @@ const st = (xp, t) => JSON.stringify({ xp, t, v: 2 });
   DB['data/users/u1/accounts'] = JSON.stringify({ list: [{ id: 'pz1', name: 'Other' }], del: ['p0'] });
   const d = await device({});
   ok(JSON.parse(d.w.localStorage.getItem('studyquest-accounts')).list.some(p => p.id === 'p0'), 'cloud deletes keep this device\'s Player 1');
+  // 6. An opted-in account posts its scores; the board ranks entries, marks yours and escapes other people's names.
+  DB['lb/zz_p1'] = JSON.stringify({ name: '<img src=x onerror=parent.hacked=1>', xp: '9999', stars: 1, streak: 2, t: 1 });
+  const e = await device({ 'chemquest-v1': st(700, Date.now() + 1e9), 'studyquest-accounts': JSON.stringify({ list: [{ id: 'p0', name: 'Ann', lb: true }], del: [], active: 'p0' }) });
+  e.w.dispatchEvent(new Event('pagehide')); await wait(300); // newer than every cloud copy, so this device saves and posts
+  const mine = DB['lb/u1_p0'] && JSON.parse(DB['lb/u1_p0']);
+  ok(mine && mine.name === 'Ann' && mine.xp === 700, 'opted-in account posts its leaderboard entry');
+  ok(!DB['lb/u1_pz1'], 'accounts that did not opt in post nothing');
+  e.w.location.hash = '#leaders'; await wait(300);
+  const rows = [...e.w.document.querySelectorAll('#lbbox li')];
+  ok(rows.length === 2 && rows[1].classList.contains('me') && rows[1].textContent.includes('Ann'), 'board ranks by XP and marks your entry');
+  ok(!e.w.document.querySelector('#lbbox img') && !window.hacked, "other players' names are escaped");
   document.getElementById('out').textContent = out.join('\n') + '\n\n' + (out.every(l => l.startsWith('PASS')) ? 'ALL PASS' : 'SOME FAILED');
 })().catch(e => document.getElementById('out').textContent = 'ERROR ' + e);
 </script>

@@ -27,7 +27,9 @@ const FIREBASE_CONFIG = {
         acquire: async () => ({ acquired: true }), // shortcut: no lease, so two people claiming one username in the same second could collide; add a Firestore transaction if that matters
       };
     };
-    return { db: { doc: ref, collection: c => ({ doc: id => ref(c + '/' + id) }) }, uid: user.uid };
+    // top(n): the leaderboard's highest-XP entries; one orderBy needs no composite index
+    const top = async n => (await F.getDocs(F.query(F.collection(fs, 'lb'), F.orderBy('xp', 'desc'), F.limit(n)))).docs.map(d => ({ id: d.id, ...d.data() }));
+    return { db: { doc: ref, collection: c => ({ doc: id => ref(c + '/' + id) }), top }, uid: user.uid };
   })();
   window.claude = {
     use: async n => {
