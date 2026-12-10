@@ -250,6 +250,7 @@ a.tile:hover .sym{animation:wobble .5s}
 .branch.l .tile.leaf{border-radius:36px 6px 36px 6px;transform-origin:bottom right}
 .tile.leaf::after{content:"";position:absolute;bottom:-9px;left:18px;width:4px;height:14px;border-radius:2px;background:#6a3f24}
 .branch.l .tile.leaf::after{left:auto;right:18px}
+.tile.leaf:not(:has(.sym)){grid-template-columns:1fr;grid-template-areas:"no" "nm" "bar"}.tile.leaf:not(:has(.sym)) .no{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em}.tile.leaf:not(:has(.sym)) .nm{font-size:15px}.tile:not(:has(.sym)) .no::before{content:"Chapter "}
 .tile.leaf .sym{grid-area:sym;font-size:34px;margin:0;align-self:center}
 .tile.leaf .no{grid-area:no;font-size:12px;opacity:.75}
 .tile.leaf .nm{grid-area:nm;font-size:14px;font-weight:600;line-height:1.3}
@@ -388,20 +389,20 @@ details.ref{margin-top:28px;padding:12px 16px;border-radius:12px;background:var(
 <div id="pops" aria-live="polite"></div>
 <script>const SUBJECTS=[];</script>
 <!-- Subjects: one file each. To add one, copy subjects/_template.js and add its script tag here. -->
-<script src="cloud-github.js?v=2026-12-09b" charset="utf-8"></script>
-<script src="subjects/chem130.js?v=2026-12-09b" charset="utf-8"></script>
-<script src="subjects/chem130-more.js?v=2026-12-09b" charset="utf-8"></script>
-<script src="subjects/chem130-exams.js?v=2026-12-09b" charset="utf-8"></script>
-<script src="subjects/chem130-notes-1.js?v=2026-12-09b" charset="utf-8"></script>
-<script src="subjects/chem130-notes-2.js?v=2026-12-09b" charset="utf-8"></script>
-<script src="subjects/chem130-eq.js?v=2026-12-09b" charset="utf-8"></script>
-<script src="subjects/chem130-img.js?v=2026-12-09b" charset="utf-8"></script>
-<script src="subjects/biol150.js?v=2026-12-09b" charset="utf-8"></script>
-<script src="subjects/biol150-more.js?v=2026-12-09b" charset="utf-8"></script>
-<script src="subjects/biol150-notes-1.js?v=2026-12-09b" charset="utf-8"></script>
-<script src="subjects/biol150-notes-2.js?v=2026-12-09b" charset="utf-8"></script>
-<script src="ptable.js?v=2026-12-09b" charset="utf-8"></script>
-<script src="cell.js?v=2026-12-09b" charset="utf-8"></script>
+<script src="cloud-github.js?v=2026-12-09c" charset="utf-8"></script>
+<script src="subjects/chem130.js?v=2026-12-09c" charset="utf-8"></script>
+<script src="subjects/chem130-more.js?v=2026-12-09c" charset="utf-8"></script>
+<script src="subjects/chem130-exams.js?v=2026-12-09c" charset="utf-8"></script>
+<script src="subjects/chem130-notes-1.js?v=2026-12-09c" charset="utf-8"></script>
+<script src="subjects/chem130-notes-2.js?v=2026-12-09c" charset="utf-8"></script>
+<script src="subjects/chem130-eq.js?v=2026-12-09c" charset="utf-8"></script>
+<script src="subjects/chem130-img.js?v=2026-12-09c" charset="utf-8"></script>
+<script src="subjects/biol150.js?v=2026-12-09c" charset="utf-8"></script>
+<script src="subjects/biol150-more.js?v=2026-12-09c" charset="utf-8"></script>
+<script src="subjects/biol150-notes-1.js?v=2026-12-09c" charset="utf-8"></script>
+<script src="subjects/biol150-notes-2.js?v=2026-12-09c" charset="utf-8"></script>
+<script src="ptable.js?v=2026-12-09c" charset="utf-8"></script>
+<script src="cell.js?v=2026-12-09c" charset="utf-8"></script>
 <script>
 {
 const K='chemquest-v1'; // original key kept so earlier progress still loads
@@ -538,7 +539,7 @@ const curStreak=s=>{const y=new Date();y.setDate(y.getDate()-1);return (s.last==
 const starsAll=()=>SUB.reduce((a,s)=>a+s.ch.reduce((b,_,i)=>b+stars(mastery(s,i)),0),0);
 
 function tile(s,ci,link){const c=s.ch[ci],m=mastery(s,ci),tag=link?'a':'div';
-  return `<${tag} class="tile" ${link?`href="#${s.id}-${ci+1}"`:''} style="--c:${col(s,ci)};--i:${ci}" aria-label="Chapter ${ci+1}: ${strip(c.t)}, ${Math.round(m*100)}% mastered"><span class="no">${ci+1}</span><span class="st">${starStr(stars(m))}</span><b class="sym">${c.s}</b><span class="nm">${c.t}</span><span class="bar"><i style="width:${m*100}%"></i></span></${tag}>`}
+  return `<${tag} class="tile" ${link?`href="#${s.id}-${ci+1}"`:''} style="--c:${col(s,ci)};--i:${ci}" aria-label="Chapter ${ci+1}: ${strip(c.t)}, ${Math.round(m*100)}% mastered"><span class="no">${ci+1}</span><span class="st">${starStr(stars(m))}</span>${s.sym===false?"":`<b class="sym">${c.s}</b>`}<span class="nm">${c.t}</span><span class="bar"><i style="width:${m*100}%"></i></span></${tag}>`}
 
 const MODES=[['learn','Learn'],['path','Guided path'],['cards','Flashcards'],['quiz','Quiz'],['type','Type it'],['match','Match'],['tf','True or false'],['gap','Fill the gap']];
 const HOW=[['Learn','Key ideas for each chapter, condensed. Finishing a lesson earns 25 XP.'],['Guided path','Learn a chapter a few key points at a time, with a quick check after each part and a final review that brings back anything you missed.'],['Flashcards','Flip with Space. Mark what you know; the rest come back around.'],['Quiz','Multiple choice with combos up to ×2. Unmastered questions come first, and correct answers fill the tile.'],['Type it','See a definition, type the term. Recall with no options to lean on is the strongest practice.'],['Match','Pair six terms with their definitions against the clock. Beat your best time.'],['True or false','Rapid calls on whether a term and definition belong together.'],['Fill the gap','A key phrase is missing from a lesson. Pick what fits, so you learn ideas in context.'],['Mixed and speed rounds','Questions from every chapter, shuffled. Mixing topics makes you pick the right idea, not just recall the last one.'],['Mock exams','Timed, exam-style tests with fresh numbers every attempt. No feedback until you submit; then you get a grade, a topic breakdown and worked solutions.']];
@@ -551,7 +552,7 @@ function library(){const p=me(),l=lvl(S.xp),got=S.xp-need(l),span=need(l+1)-need
     <span class="pc-stats"><span><b>${curStreak(S)}</b>day streak</span><span><b>${starsAll()}</b>stars</span><span><b>${S.xp}</b>XP</span></span></a></div>
   <h2 class="hh">Pick a subject</h2>
   <nav class="portals" aria-label="Subjects">${SUB.map((s,i)=>{const m=subMastery(s);return `<a class="portal" data-s="${s.id}" href="#${s.id}" style="--i:${i}"><span class="pt-top"><span>${s.course||''}</span><b>${Math.round(m*100)}%</b></span><b class="pt-name">${s.name}</b>
-   <span class="pt-tiles" aria-hidden="true">${s.ch.map((c,ci)=>`<i style="--c:${col(s,ci)};--f:${mastery(s,ci)*100}%">${c.s}</i>`).join('')}</span><span class="pt-foot">${s.ch.length} chapters<span class="bar"><i style="width:${m*100}%"></i></span></span></a>`}).join('')}</nav></div></section>
+   <span class="pt-tiles" aria-hidden="true">${s.ch.map((c,ci)=>`<i style="--c:${col(s,ci)};--f:${mastery(s,ci)*100}%">${s.sym===false?ci+1:c.s}</i>`).join('')}</span><span class="pt-foot">${s.ch.length} chapters<span class="bar"><i style="width:${m*100}%"></i></span></span></a>`}).join('')}</nav></div></section>
   <section class="band"><div class="wrap"><div class="lbhead"><h2>🏆 Top players</h2><a class="btn alt ink" href="#leaders">Full leaderboard</a></div><div id="lbbox" data-n="5">${lbBox(5)}</div></div></section>`}
 
 // Global leaderboard (public site only): accounts that opt in post their name and scores to lb/<browser uid>_<account id>.
