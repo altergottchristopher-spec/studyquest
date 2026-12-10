@@ -83,11 +83,19 @@ a.tile:hover{transform:translateY(-3px)}
 @media(max-width:480px){.lb li{grid-template-columns:28px auto 1fr}.lbs{grid-column:3;text-align:start}}
 .legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:16px;font-size:14px;color:#d3e6e2}
 .legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--c);margin-inline-end:6px;vertical-align:-1px}
-.gprail{display:flex;gap:6px;list-style:none;margin:0 0 20px;padding:0 0 4px;overflow-x:auto;counter-reset:g}
-.gprail li{flex:none;padding:5px 12px;border-radius:99px;font-size:13px;font-weight:600;background:var(--card);border:1px solid var(--line);color:var(--mute);white-space:nowrap}
-.gprail li.check,.gprail li.review{font-weight:500}.gprail li.done{background:color-mix(in srgb,var(--c) 45%,var(--card));color:var(--ink);border-color:transparent}
-.gprail li.done::before{content:"✓ "}.gprail li.now{background:var(--acc);color:#fff;border-color:transparent}
+.gprail{display:flex;list-style:none;margin:0 0 26px;padding:4px 2px 8px;overflow-x:auto}
+.gprail li{flex:1 0 62px;position:relative;display:flex;flex-direction:column;align-items:center;gap:7px;padding:0;border:0;border-radius:0;background:none;font:600 12px/1.2 Inter,sans-serif;color:var(--mute);white-space:nowrap}
+.gprail li::before{content:"";box-sizing:border-box;display:grid;place-items:center;width:14px;height:14px;margin:3px 0;border-radius:50%;background:var(--bg);border:2px solid var(--line);font:700 11px/1 Inter,sans-serif;color:#fff;position:relative;z-index:1;transition:background .3s,border-color .3s,box-shadow .3s}
+.gprail li.learn::before{width:20px;height:20px;margin:0}
+.gprail li::after{content:"";position:absolute;top:9px;right:50%;width:100%;height:2px;background:var(--line)}
+.gprail li:first-child::after{display:none}
+.gprail li.done{color:var(--ink)}.gprail li.done::before{content:"✓";background:var(--ok);border-color:var(--ok)}
+.gprail li.done::after,.gprail li.now::after{background:var(--ok)}
+.gprail li.now{color:var(--ink);font-weight:700}.gprail li.now::before{border-color:var(--acc);background:var(--acc);box-shadow:0 0 0 5px color-mix(in srgb,var(--acc) 25%,transparent)}
+.gprail li.check:not(.now):not(.done),.gprail li.review:not(.now):not(.done){font-weight:500}
 .gpcard{animation:rise .45s cubic-bezier(.2,.8,.3,1)}.gpk{font:700 12px/1 Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--acc);margin:0 0 12px}
+.gphint{margin:10px 0 0;padding:10px 14px;border-radius:10px;background:color-mix(in srgb,var(--c) 22%,var(--card));font-size:15px}.gpm{margin:10px 0 14px}.gpm .gphint{margin-top:4px}
+.gpfix{display:inline-block;margin-inline-start:6px;padding:1px 8px;border-radius:99px;background:var(--ok);color:#fff;font-size:11px;font-weight:700}
 .gpmiss{margin:18px 0;padding:14px 18px;border-radius:14px;background:var(--card);border-left:4px solid var(--acc)}.gpmiss h3{margin-bottom:6px}.gpmiss p{margin:6px 0}
 .how{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:24px}
 .how h3{font-size:18px;margin-bottom:4px}.how p{margin:0;color:var(--mute)}
@@ -666,17 +674,17 @@ function ask(){const q=run.qs[run.i];run.ans=false;run.ch=q.opts||shuf([q.ok,...
   <span>${sp?`<b id="tm">${Math.ceil((run.end-Date.now())/1000)}s</b> · ${run.score} correct`:`Question ${run.i+1} of ${n}`}</span>
   <span class="sp combo${run.combo>1?' hot':''}">${run.combo>1?'Combo ×'+mult(run.combo)+(run.combo>=5?' · on fire!':''):''}</span></div>
   <div class="prog"><i style="width:${sp?Math.max(0,(run.end-Date.now())/600):100*run.i/n}%"></i></div>
-  <div class="qcard"><p class="qch">${run.mode==='path'?'Quick check · ':run.mode==='tf'?'True or false · ':run.mode==='gap'?'Fill the gap · ':run.mode==='gauntlet'?'The Gauntlet · ':''}Chapter ${q.c+1} · ${sub.ch[q.c].t}</p><h2 class="${q.long?'long':''}">${q.q}</h2>${q.img&&q.img.w==='q'?fig(q.img.f):''}
+  <div class="qcard"><p class="qch">${run.mode==='path'?(run.i>=run.n0?'Second try · ':'Quick check · '):run.mode==='tf'?'True or false · ':run.mode==='gap'?'Fill the gap · ':run.mode==='gauntlet'?'The Gauntlet · ':''}Chapter ${q.c+1} · ${sub.ch[q.c].t}</p><h2 class="${q.long?'long':''}">${q.q}</h2>${q.img&&q.img.w==='q'?fig(q.img.f):''}
   <div class="opts${q.opts?' two':''}">${run.ch.map((a,k)=>`<button class="opt" data-k="${k}" style="--i:${k+2}"><kbd>${q.opts?a[0]:k+1}</kbd><span>${a}</span></button>`).join('')}</div>
   <div id="fb"></div></div></div></section>`}
 function answer(k){if(!run||run.ans)return;run.ans=true;const q=run.qs[run.i],ok=run.ch[k]===q.ok;
   $$('.opt').forEach((b,j)=>{b.disabled=true;if(run.ch[j]===q.ok)b.classList.add('right');else if(j===k)b.classList.add('wrong')});
-  if(ok){run.score++;run.combo++;run.maxc=Math.max(run.maxc,run.combo);const p=(run.track?10:6)*mult(run.combo);run.xp+=p;if(run.track){S.best[q.id]=1;delete S.miss[q.id]}gain(p);
+  if(ok){if(run.mode==='path'&&run.miss.has(q.id))run.fixed.add(q.id);run.score++;run.combo++;run.maxc=Math.max(run.maxc,run.combo);const p=(run.track?10:6)*mult(run.combo);run.xp+=p;if(run.track){S.best[q.id]=1;delete S.miss[q.id]}gain(p);
     sfx.ok(run.combo);burstAt($$('.opt')[k],run.combo>=5?40:16)}
-  else{if(run.combo>=3)pop('Combo broken');run.combo=0;if(run.wrong)run.wrong.push(q);if(run.track){S.miss[q.id]=1;save()}sfx.bad()}
+  else{if(run.combo>=3)pop('Combo broken');run.combo=0;if(run.mode==='path'){run.miss.add(q.id);if((run.tries[q.id]=(run.tries[q.id]||0)+1)<2)run.qs.push(q)}if(run.track){S.miss[q.id]=1;save()}sfx.bad()}
   const g=$('.gap');if(g){g.textContent=strip(q.ok);g.style.color='inherit'}
   const last=run.mode!=='speed'&&run.i+1>=run.qs.length;
-  $('#fb').innerHTML=`<div class="fb${ok?'':' no'}"><b>${ok?'Correct!':'Not quite.'}</b>${ok||q.opts?'':` Answer: ${q.ok}`}<p>${q.long?'':q.x||''}</p>${q.img&&q.img.w==='a'?fig(q.img.f):''}<div class="row"><button class="btn" data-act="next">${last?(run.mode==='path'?'Continue':'See results'):'Next'} (Enter)</button></div></div>`;
+  $('#fb').innerHTML=`<div class="fb${ok?'':' no'}"><b>${ok?'Correct!':'Not quite.'}</b>${ok||q.opts?'':` Answer: ${q.ok}`}<p>${q.long?'':q.x||''}</p>${!ok&&run.mode==='path'?gpHint(q):''}${q.img&&q.img.w==='a'?fig(q.img.f):''}<div class="row"><button class="btn" data-act="next">${last?(run.mode==='path'?'Continue':'See results'):'Next'} (Enter)</button></div></div>`;
   if(ok&&run.mode==='speed')setTimeout(()=>{if(run&&run.ans&&run.qs[run.i]===q)next()},550)}
 function next(){if(!run)return;run.i++;if(run.mode==='gauntlet'){S.gnt[sub.id]={ids:run.qs.map(q=>q.id),i:run.i,score:run.score,maxc:run.maxc};save()} // resume point survives Quit and reloads
   if(run.mode==='speed'&&run.i>=run.qs.length)run.i=0;if(run.mode!=='speed'&&run.i>=run.qs.length)return finish();ask()}
@@ -707,16 +715,26 @@ function gpPane(p){if(!gp||gp.key!==gpKey())gp=gpBuild();const st=gp.steps,s=st[
   if(s.k==='learn'){const nx=st[gp.i+1];p.innerHTML=`${rail}<div class="narrow gpcard"><p class="gpk">Part ${s.part+1} of ${parts}</p><ol class="learn">${s.L.map((x,i)=>`<li style="--i:${i}">${eqChips(x,C().EQ)}</li>`).join('')}</ol>
     <div class="row"><button class="btn" data-act="gpgo">${nx&&nx.k==='check'?`Quick check · ${nx.qs.length} question${nx.qs.length>1?'s':''}`:'Continue'}</button>${gp.i>0?'<button class="btn alt ink" data-act="gpback">Previous part</button>':''}</div></div>`}
   else p.innerHTML=`${rail}<div class="narrow gpcard"><h2>${s.k==='check'?'Quick check: part '+(s.part+1):'Final review'}</h2><p>${s.k==='check'?'A few questions on what you just read.':'Questions from the whole chapter, starting with any you missed along the way.'}</p><div class="row"><button class="btn" data-act="gpq">Start</button></div></div>`}
-function gpQuiz(){const s=gp.steps[gp.i];if(!s)return chapter();
-  const qs=s.k==='review'?[...gp.wrong,...shuf(gp.steps.flatMap(x=>x.qs||[]).filter(q=>!gp.wrong.includes(q)))].slice(0,6):s.qs;
+function gpQuiz(){const s=gp.steps[gp.i];if(!s)return chapter();const seen=gp.steps.flatMap(x=>x.qs||[]);
+  // missed questions come back later: up to two ride along with the next check, and the final review starts with all of them
+  const qs=s.k==='review'?[...gp.wrong,...shuf(seen.filter(q=>!gp.wrong.includes(q)))].slice(0,Math.max(6,gp.wrong.length)):[...s.qs,...gp.wrong.filter(q=>!s.qs.includes(q)).slice(0,2)];
   if(!qs.length){gp.i++;S.path[gpKey()]=gp.i;save();return chapter()}
-  clearInterval(timer);run={mode:'path',qs,i:0,score:0,combo:0,maxc:0,xp:0,ans:false,track:true,end:0,wrong:[]};ask()}
-function gpDone(r){const last=gp.i+1>=gp.steps.length;gp.wrong=[...gp.wrong.filter(q=>!r.qs.includes(q)),...r.wrong];gp.i++;S.path[gpKey()]=gp.i;
-  let bonus='';if(last&&!S.read[gpKey()]){S.read[gpKey()]=1;gain(25);bonus='Lesson complete: +25 XP'}save();
-  const perfect=r.score===r.qs.length,nx=gp.steps[gp.i];setTimeout(perfect?sfx.win:sfx.done,150);if(perfect)setTimeout(()=>confetti(innerWidth/2,innerHeight/3,60),200);
-  app.innerHTML=`<section class="band" style="--c:${col(sub,cur)}"><div class="wrap narrow"><h2>${perfect?'Nailed it!':r.score?'Good work':'Keep going'}</h2><p class="big">${r.score} / ${r.qs.length}</p>${bonus?`<p><b>${bonus}</b></p>`:''}
-  ${r.wrong.length?`<div class="gpmiss"><h3>Worth another look</h3>${r.wrong.map(q=>`<p><b>${q.ok}</b>${q.x&&!q.long?' · '+q.x:''}</p>`).join('')}${last?'':'<p class="note">These come back in the final review.</p>'}</div>`:''}
-  <div class="row"><button class="btn" data-act="gpnext">${last?'Finish':nx.k==='learn'?'Continue to part '+(nx.part+1):'Continue to the final review'}</button><button class="btn alt ink" data-act="leave">Back to chapter</button></div></div></section>`;hud()}
+  clearInterval(timer);run={mode:'path',qs,n0:qs.length,tries:{},miss:new Set(),fixed:new Set(),i:0,score:0,combo:0,maxc:0,xp:0,ans:false,track:true,end:0};ask()}
+// The key point that best explains a question: the one sharing the most words of four letters or more with it
+const gpHint=q=>{const w=new Set(strip(q.q+' '+q.ok).toLowerCase().match(/[a-z0-9]{4,}/g)||[]);let best=null,bs=1;
+  for(const l of C().L){const n=(strip(l).toLowerCase().match(/[a-z0-9]{4,}/g)||[]).filter(x=>w.has(x)).length;if(n>bs){bs=n;best=l}}
+  return best?`<p class="gphint"><b>Remember:</b> ${eqChips(best,C().EQ)}</p>`:''};
+function gpDone(r){const s=gp.steps[gp.i],first=r.qs.slice(0,r.n0),missed=first.filter(q=>r.miss.has(q.id)),right1=r.n0-missed.length,carried=first.filter(q=>gp.wrong.includes(q)&&!r.miss.has(q.id)).length;
+  gp.wrong=[...gp.wrong.filter(q=>!first.includes(q)),...missed]; // right on its first ask this round clears it; missed again keeps it
+  const shaky=s.k==='review'&&gp.wrong.length,last=gp.i+1>=gp.steps.length&&!shaky;let bonus='';
+  if(!shaky)gp.i++;S.path[gpKey()]=gp.i;if(last&&!S.read[gpKey()]){S.read[gpKey()]=1;gain(25);bonus='Lesson complete: +25 XP'}save();
+  const perfect=!missed.length,nx=gp.steps[gp.i];setTimeout(perfect?sfx.win:sfx.done,150);if(perfect)setTimeout(()=>confetti(innerWidth/2,innerHeight/3,60),200);
+  app.innerHTML=`<section class="band" style="--c:${col(sub,cur)}"><div class="wrap narrow"><h2>${perfect?'Nailed it!':shaky?'Almost there':'Good work'}</h2>
+  <p class="big">${right1} / ${r.n0}</p><p class="note">right on the first try${carried?` · ${carried} earlier miss${carried>1?'es':''} now cleared`:''}</p>${bonus?`<p><b>${bonus}</b></p>`:''}
+  ${missed.length?`<div class="gpmiss"><h3>${shaky?'Still shaky':'Worth another look'}</h3>${missed.map(q=>`<div class="gpm"><p><b>${q.ok}</b>${r.fixed.has(q.id)?' <span class="gpfix">fixed on retry</span>':''}</p>${gpHint(q)}</div>`).join('')}
+   <p class="note">${shaky?'Go over these once more until each one sticks.':'These come back in your next check and in the final review.'}</p></div>`:''}
+  <div class="row">${shaky?'<button class="btn" data-act="gpq">Review them again</button><button class="btn alt ink" data-act="gpskip">Finish anyway</button>'
+   :`<button class="btn" data-act="gpnext">${last?'Finish':nx.k==='learn'?'Continue to part '+(nx.part+1):'Continue to the final review'}</button><button class="btn alt ink" data-act="leave">Back to chapter</button>`}</div></div></section>`;hud()}
 
 // Mock exams: each subject may supply exams:[{id,name,desc,minutes,gens:[()=>question]}]; questions are generated fresh every attempt
 let ex=null;
@@ -825,6 +843,7 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-go],[data-tab],
   else if(a==='gpback'){gp.i=Math.max(0,gp.i-2);S.path[gpKey()]=gp.i;save();chapter()}
   else if(a==='gpre'){gp.i=0;gp.wrong=[];S.path[gpKey()]=0;save();chapter()}
   else if(a==='gpnext')chapter();
+  else if(a==='gpskip'){gp.i++;S.path[gpKey()]=gp.i;if(!S.read[gpKey()]){S.read[gpKey()]=1;gain(25)}save();chapter()}
   else if(a==='next')next();
   else if(a==='quit'||a==='leave')route()});
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.target.tagName==='INPUT')return;
