@@ -83,6 +83,12 @@ a.tile:hover{transform:translateY(-3px)}
 @media(max-width:480px){.lb li{grid-template-columns:28px auto 1fr}.lbs{grid-column:3;text-align:start}}
 .legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:16px;font-size:14px;color:#d3e6e2}
 .legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--c);margin-inline-end:6px;vertical-align:-1px}
+.gprail{display:flex;gap:6px;list-style:none;margin:0 0 20px;padding:0 0 4px;overflow-x:auto;counter-reset:g}
+.gprail li{flex:none;padding:5px 12px;border-radius:99px;font-size:13px;font-weight:600;background:var(--card);border:1px solid var(--line);color:var(--mute);white-space:nowrap}
+.gprail li.check,.gprail li.review{font-weight:500}.gprail li.done{background:color-mix(in srgb,var(--c) 45%,var(--card));color:var(--ink);border-color:transparent}
+.gprail li.done::before{content:"✓ "}.gprail li.now{background:var(--acc);color:#fff;border-color:transparent}
+.gpcard{animation:rise .45s cubic-bezier(.2,.8,.3,1)}.gpk{font:700 12px/1 Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--acc);margin:0 0 12px}
+.gpmiss{margin:18px 0;padding:14px 18px;border-radius:14px;background:var(--card);border-left:4px solid var(--acc)}.gpmiss h3{margin-bottom:6px}.gpmiss p{margin:6px 0}
 .how{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:24px}
 .how h3{font-size:18px;margin-bottom:4px}.how p{margin:0;color:var(--mute)}
 .back{display:inline-block;color:#d3e6e2;text-decoration:none;margin-bottom:16px;padding:6px 0}
@@ -393,7 +399,7 @@ details.ref{margin-top:28px;padding:12px 16px;border-radius:12px;background:var(
 const K='chemquest-v1'; // original key kept so earlier progress still loads
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],app=$('#app');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
-function normS(S){S=Object.assign({xp:0,best:{},miss:{},known:{},read:{},last:'',streak:0,speed:{},match:{},exam:{},snd:true,t:0,gnt:{}},S||{});
+function normS(S){S=Object.assign({xp:0,best:{},miss:{},known:{},read:{},last:'',streak:0,speed:{},match:{},exam:{},snd:true,t:0,gnt:{},path:{}},S||{});
   if(!S.v){ // v1 stored chemistry-only ids like "13q1"; prefix them with the subject id
     const fix=o=>Object.fromEntries(Object.entries(o||{}).map(([a,b])=>[a.includes(':')?a:'chem130:'+a,b]));
     for(const k of ['best','miss','known','read'])S[k]=fix(S[k]);
@@ -526,8 +532,8 @@ const starsAll=()=>SUB.reduce((a,s)=>a+s.ch.reduce((b,_,i)=>b+stars(mastery(s,i)
 function tile(s,ci,link){const c=s.ch[ci],m=mastery(s,ci),tag=link?'a':'div';
   return `<${tag} class="tile" ${link?`href="#${s.id}-${ci+1}"`:''} style="--c:${col(s,ci)};--i:${ci}" aria-label="Chapter ${ci+1}: ${strip(c.t)}, ${Math.round(m*100)}% mastered"><span class="no">${ci+1}</span><span class="st">${starStr(stars(m))}</span><b class="sym">${c.s}</b><span class="nm">${c.t}</span><span class="bar"><i style="width:${m*100}%"></i></span></${tag}>`}
 
-const MODES=[['learn','Learn'],['cards','Flashcards'],['quiz','Quiz'],['type','Type it'],['match','Match'],['tf','True or false'],['gap','Fill the gap']];
-const HOW=[['Learn','Key ideas for each chapter, condensed. Finishing a lesson earns 25 XP.'],['Flashcards','Flip with Space. Mark what you know; the rest come back around.'],['Quiz','Multiple choice with combos up to ×2. Unmastered questions come first, and correct answers fill the tile.'],['Type it','See a definition, type the term. Recall with no options to lean on is the strongest practice.'],['Match','Pair six terms with their definitions against the clock. Beat your best time.'],['True or false','Rapid calls on whether a term and definition belong together.'],['Fill the gap','A key phrase is missing from a lesson. Pick what fits, so you learn ideas in context.'],['Mixed and speed rounds','Questions from every chapter, shuffled. Mixing topics makes you pick the right idea, not just recall the last one.'],['Mock exams','Timed, exam-style tests with fresh numbers every attempt. No feedback until you submit; then you get a grade, a topic breakdown and worked solutions.']];
+const MODES=[['learn','Learn'],['path','Guided path'],['cards','Flashcards'],['quiz','Quiz'],['type','Type it'],['match','Match'],['tf','True or false'],['gap','Fill the gap']];
+const HOW=[['Learn','Key ideas for each chapter, condensed. Finishing a lesson earns 25 XP.'],['Guided path','Learn a chapter a few key points at a time, with a quick check after each part and a final review that brings back anything you missed.'],['Flashcards','Flip with Space. Mark what you know; the rest come back around.'],['Quiz','Multiple choice with combos up to ×2. Unmastered questions come first, and correct answers fill the tile.'],['Type it','See a definition, type the term. Recall with no options to lean on is the strongest practice.'],['Match','Pair six terms with their definitions against the clock. Beat your best time.'],['True or false','Rapid calls on whether a term and definition belong together.'],['Fill the gap','A key phrase is missing from a lesson. Pick what fits, so you learn ideas in context.'],['Mixed and speed rounds','Questions from every chapter, shuffled. Mixing topics makes you pick the right idea, not just recall the last one.'],['Mock exams','Timed, exam-style tests with fresh numbers every attempt. No feedback until you submit; then you get a grade, a topic breakdown and worked solutions.']];
 
 function library(){const p=me(),l=lvl(S.xp),got=S.xp-need(l),span=need(l+1)-need(l),mk=SUB.flatMap(s=>s.units.map(u=>u[1])).slice(0,9);
   app.innerHTML=`<section class="band hero home"><div class="wrap">
@@ -600,6 +606,7 @@ function pane(){const c=C(),p=$('#pane'),rd=S.read[sub.id+':'+cur];
   if(tab==='learn')p.innerHTML=`${c.D?`<div class="lhead"><h2>Key points</h2><a class="btn alt ink" href="#d-0" data-jump="d-0">Jump to in-depth notes ↓</a></div>`:''}<ol class="learn">${c.L.map((x,i)=>`<li style="--i:${i}">${eqChips(x,c.EQ)}</li>`).join('')}</ol>
     ${sub.id==='biol150'&&window.CELL?CELL.forChapter(cur):''}${c.D?`<div class="deep"><h2 id="d-0" tabindex="-1">In depth</h2><nav class="toc" aria-label="Sections">${c.D.map((d,i)=>`<a href="#d-${i+1}" data-jump="d-${i+1}">${i+1}. ${d[0]}</a>`).join('')}</nav>${TTS?`<div class="ttsset"><label>Read-aloud voice <select id="ttsv"></select></label><label>Speed <select id="ttsr">${[.8,.9,1,1.1,1.25,1.5].map(r=>`<option value="${r}" ${r===(TP.r||1)?'selected':''}>${r}×</option>`).join('')}</select></label></div>`:''}${c.D.map((d,i)=>`<section class="ds" id="d-${i+1}" tabindex="-1"><h3><span>${i+1}</span>${d[0]}${TTS?`<button class="say" data-say="d-${i+1}" aria-pressed="false">▶ Listen</button>`:''}</h3>${md(d[1])}${d[2]?`<div class="figs">${d[2].map(fig).join('')}</div>`:''}</section>`).join('')}</div>`:''}<div class="row">${rd?`<span class="note">Lesson complete.</span><button class="btn" data-tab="cards">Practice flashcards</button>`:`<button class="btn" data-act="read">I've read this (+25 XP)</button>`}<button class="btn alt ink" data-tab="quiz">Jump to quiz</button></div>`;
   if(tab==='learn'&&TTS)ttsFill();
+  if(tab==='path')gpPane(p);
   if(tab==='cards'){if(!fc)fc={deck:shuf(c.T.map((_,i)=>i)).sort((a,b)=>!!S.known[tid(a)]-!!S.known[tid(b)]),i:0,f:false};
     const kn=c.T.filter((_,i)=>S.known[tid(i)]).length;
     if(fc.i>=fc.deck.length){p.innerHTML=`<div class="narrow"><h2>Deck finished</h2><p>You know ${kn} of ${c.T.length} terms.</p><div class="row"><button class="btn" data-act="redeck">Go again</button><button class="btn alt ink" data-tab="type">Test recall: Type it</button></div></div>`;return}
@@ -659,21 +666,21 @@ function ask(){const q=run.qs[run.i];run.ans=false;run.ch=q.opts||shuf([q.ok,...
   <span>${sp?`<b id="tm">${Math.ceil((run.end-Date.now())/1000)}s</b> · ${run.score} correct`:`Question ${run.i+1} of ${n}`}</span>
   <span class="sp combo${run.combo>1?' hot':''}">${run.combo>1?'Combo ×'+mult(run.combo)+(run.combo>=5?' · on fire!':''):''}</span></div>
   <div class="prog"><i style="width:${sp?Math.max(0,(run.end-Date.now())/600):100*run.i/n}%"></i></div>
-  <div class="qcard"><p class="qch">${run.mode==='tf'?'True or false · ':run.mode==='gap'?'Fill the gap · ':run.mode==='gauntlet'?'The Gauntlet · ':''}Chapter ${q.c+1} · ${sub.ch[q.c].t}</p><h2 class="${q.long?'long':''}">${q.q}</h2>${q.img&&q.img.w==='q'?fig(q.img.f):''}
+  <div class="qcard"><p class="qch">${run.mode==='path'?'Quick check · ':run.mode==='tf'?'True or false · ':run.mode==='gap'?'Fill the gap · ':run.mode==='gauntlet'?'The Gauntlet · ':''}Chapter ${q.c+1} · ${sub.ch[q.c].t}</p><h2 class="${q.long?'long':''}">${q.q}</h2>${q.img&&q.img.w==='q'?fig(q.img.f):''}
   <div class="opts${q.opts?' two':''}">${run.ch.map((a,k)=>`<button class="opt" data-k="${k}" style="--i:${k+2}"><kbd>${q.opts?a[0]:k+1}</kbd><span>${a}</span></button>`).join('')}</div>
   <div id="fb"></div></div></div></section>`}
 function answer(k){if(!run||run.ans)return;run.ans=true;const q=run.qs[run.i],ok=run.ch[k]===q.ok;
   $$('.opt').forEach((b,j)=>{b.disabled=true;if(run.ch[j]===q.ok)b.classList.add('right');else if(j===k)b.classList.add('wrong')});
   if(ok){run.score++;run.combo++;run.maxc=Math.max(run.maxc,run.combo);const p=(run.track?10:6)*mult(run.combo);run.xp+=p;if(run.track){S.best[q.id]=1;delete S.miss[q.id]}gain(p);
     sfx.ok(run.combo);burstAt($$('.opt')[k],run.combo>=5?40:16)}
-  else{if(run.combo>=3)pop('Combo broken');run.combo=0;if(run.track){S.miss[q.id]=1;save()}sfx.bad()}
+  else{if(run.combo>=3)pop('Combo broken');run.combo=0;if(run.wrong)run.wrong.push(q);if(run.track){S.miss[q.id]=1;save()}sfx.bad()}
   const g=$('.gap');if(g){g.textContent=strip(q.ok);g.style.color='inherit'}
   const last=run.mode!=='speed'&&run.i+1>=run.qs.length;
-  $('#fb').innerHTML=`<div class="fb${ok?'':' no'}"><b>${ok?'Correct!':'Not quite.'}</b>${ok||q.opts?'':` Answer: ${q.ok}`}<p>${q.long?'':q.x||''}</p>${q.img&&q.img.w==='a'?fig(q.img.f):''}<div class="row"><button class="btn" data-act="next">${last?'See results':'Next'} (Enter)</button></div></div>`;
+  $('#fb').innerHTML=`<div class="fb${ok?'':' no'}"><b>${ok?'Correct!':'Not quite.'}</b>${ok||q.opts?'':` Answer: ${q.ok}`}<p>${q.long?'':q.x||''}</p>${q.img&&q.img.w==='a'?fig(q.img.f):''}<div class="row"><button class="btn" data-act="next">${last?(run.mode==='path'?'Continue':'See results'):'Next'} (Enter)</button></div></div>`;
   if(ok&&run.mode==='speed')setTimeout(()=>{if(run&&run.ans&&run.qs[run.i]===q)next()},550)}
 function next(){if(!run)return;run.i++;if(run.mode==='gauntlet'){S.gnt[sub.id]={ids:run.qs.map(q=>q.id),i:run.i,score:run.score,maxc:run.maxc};save()} // resume point survives Quit and reloads
   if(run.mode==='speed'&&run.i>=run.qs.length)run.i=0;if(run.mode!=='speed'&&run.i>=run.qs.length)return finish();ask()}
-function finish(){clearInterval(timer);if(!run)return;const r=run;run=null;let note='';if(r.mode==='gauntlet'){delete S.gnt[sub.id];save()}
+function finish(){clearInterval(timer);if(!run)return;const r=run;run=null;if(r.mode==='path')return gpDone(r);let note='';if(r.mode==='gauntlet'){delete S.gnt[sub.id];save()}
   if(r.mode==='speed'&&r.score>(S.speed[sub.id]||0)){S.speed[sub.id]=r.score;note='New personal best!';save()}
   const n=r.mode==='speed'?r.i+(r.ans?1:0):r.qs.length,inCh=['quiz','tf','gap'].includes(r.mode),nm=missIn(sub).length;
   if(r.mode!=='speed'&&r.score===n){gain(20);note='Perfect run: +20 bonus XP!'}
@@ -683,6 +690,33 @@ function finish(){clearInterval(timer);if(!run)return;const r=run;run=null;let n
   <div class="stats"><div><b>${Math.round(r.xp)}</b>XP earned</div><div><b>${r.maxc}</b>best combo</div><div><b>${nm}</b>mistakes to fix</div>${r.mode==='quiz'?`<div><b>${starStr(stars(mastery(sub,cur)))}</b>chapter stars</div>`:''}</div>
   <div class="row"><button class="btn" data-go="${r.mode}">Play again</button>${nm?'<button class="btn alt ink" data-go="review">Fix mistakes</button>':''}<button class="btn alt ink" data-act="leave">${inCh?'Back to chapter':'Back to chapters'}</button></div></div></section>`;
   hud()}
+
+// Guided path: the key points in short parts, each followed by a quick check on that part, then a review of the whole chapter that starts with anything missed.
+let gp=null;
+const gpKey=()=>sub.id+':'+cur,ord=a=>a.map(q=>[(S.best[q.id]?1:0)+Math.random(),q]).sort((x,y)=>x[0]-y[0]).map(z=>z[1]); // unmastered first, shuffled within
+const gpWords=L=>[...new Set(L.flatMap(l=>[...l.matchAll(/<b>(.*?)<\/b>/g)].map(m=>strip(m[1]).toLowerCase())))].filter(w=>w.length>3);
+function gpBuild(){const c=C(),pool=sub.P[cur],used=new Set(),steps=[],n=Math.ceil(c.L.length/3),hay=q=>strip(q.q+' '+q.ok+' '+(q.x||'')).toLowerCase();
+  for(let k=0;k<n;k++){const L=c.L.slice(k*3,k*3+3),w=gpWords(L),free=pool.filter(q=>!used.has(q.id)),rel=free.filter(q=>w.some(x=>hay(q).includes(x)));
+    const qs=[...ord(rel),...ord(free.filter(q=>!rel.includes(q)))].slice(0,3); // questions about this part's bold terms first
+    qs.forEach(q=>used.add(q.id));steps.push({k:'learn',L,part:k});if(qs.length)steps.push({k:'check',qs,part:k})}
+  steps.push({k:'review'});return {key:gpKey(),steps,i:Math.min(S.path[gpKey()]||0,steps.length),wrong:[]}}
+console.assert((()=>{const g=gpBuild(),q=g.steps.flatMap(s=>s.qs||[]);return g.steps.at(-1).k==='review'&&new Set(q.map(x=>x.id)).size===q.length&&g.steps.filter(s=>s.k==='learn').flatMap(s=>s.L).length===C().L.length&&g.steps.every((s,i)=>s.k!=='check'||g.steps[i-1].k==='learn')})(),'guided path self-check');
+function gpPane(p){if(!gp||gp.key!==gpKey())gp=gpBuild();const st=gp.steps,s=st[gp.i],parts=st.filter(x=>x.k==='learn').length;
+  const rail=`<ol class="gprail" aria-label="Path progress">${st.map((x,i)=>`<li class="${i<gp.i?'done':i===gp.i?'now':''} ${x.k}"${i===gp.i?' aria-current="step"':''}>${x.k==='learn'?'Learn '+(x.part+1):x.k==='check'?'Check':'Review'}</li>`).join('')}</ol>`;
+  if(!s)return p.innerHTML=`${rail}<div class="narrow gpcard"><h2>Path complete 🎉</h2><p>You worked through every part of this chapter and reviewed it. Keep filling the tile with Quiz, Type it and Match.</p><div class="row"><button class="btn" data-act="gpre">Start over</button><button class="btn alt ink" data-tab="quiz">Take the chapter quiz</button></div></div>`;
+  if(s.k==='learn'){const nx=st[gp.i+1];p.innerHTML=`${rail}<div class="narrow gpcard"><p class="gpk">Part ${s.part+1} of ${parts}</p><ol class="learn">${s.L.map((x,i)=>`<li style="--i:${i}">${eqChips(x,C().EQ)}</li>`).join('')}</ol>
+    <div class="row"><button class="btn" data-act="gpgo">${nx&&nx.k==='check'?`Quick check · ${nx.qs.length} question${nx.qs.length>1?'s':''}`:'Continue'}</button>${gp.i>0?'<button class="btn alt ink" data-act="gpback">Previous part</button>':''}</div></div>`}
+  else p.innerHTML=`${rail}<div class="narrow gpcard"><h2>${s.k==='check'?'Quick check: part '+(s.part+1):'Final review'}</h2><p>${s.k==='check'?'A few questions on what you just read.':'Questions from the whole chapter, starting with any you missed along the way.'}</p><div class="row"><button class="btn" data-act="gpq">Start</button></div></div>`}
+function gpQuiz(){const s=gp.steps[gp.i];if(!s)return chapter();
+  const qs=s.k==='review'?[...gp.wrong,...shuf(gp.steps.flatMap(x=>x.qs||[]).filter(q=>!gp.wrong.includes(q)))].slice(0,6):s.qs;
+  if(!qs.length){gp.i++;S.path[gpKey()]=gp.i;save();return chapter()}
+  clearInterval(timer);run={mode:'path',qs,i:0,score:0,combo:0,maxc:0,xp:0,ans:false,track:true,end:0,wrong:[]};ask()}
+function gpDone(r){const last=gp.i+1>=gp.steps.length;gp.wrong=[...gp.wrong.filter(q=>!r.qs.includes(q)),...r.wrong];gp.i++;S.path[gpKey()]=gp.i;
+  let bonus='';if(last&&!S.read[gpKey()]){S.read[gpKey()]=1;gain(25);bonus='Lesson complete: +25 XP'}save();
+  const perfect=r.score===r.qs.length,nx=gp.steps[gp.i];setTimeout(perfect?sfx.win:sfx.done,150);if(perfect)setTimeout(()=>confetti(innerWidth/2,innerHeight/3,60),200);
+  app.innerHTML=`<section class="band" style="--c:${col(sub,cur)}"><div class="wrap narrow"><h2>${perfect?'Nailed it!':r.score?'Good work':'Keep going'}</h2><p class="big">${r.score} / ${r.qs.length}</p>${bonus?`<p><b>${bonus}</b></p>`:''}
+  ${r.wrong.length?`<div class="gpmiss"><h3>Worth another look</h3>${r.wrong.map(q=>`<p><b>${q.ok}</b>${q.x&&!q.long?' · '+q.x:''}</p>`).join('')}${last?'':'<p class="note">These come back in the final review.</p>'}</div>`:''}
+  <div class="row"><button class="btn" data-act="gpnext">${last?'Finish':nx.k==='learn'?'Continue to part '+(nx.part+1):'Continue to the final review'}</button><button class="btn alt ink" data-act="leave">Back to chapter</button></div></div></section>`;hud()}
 
 // Mock exams: each subject may supply exams:[{id,name,desc,minutes,gens:[()=>question]}]; questions are generated fresh every attempt
 let ex=null;
@@ -786,6 +820,11 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-go],[data-tab],
   else if(a==='override'){if(tp.ans===false){tp.ans=true;credit(tp.deck[tp.i])}tp.i++;typeAsk()}
   else if(a==='tnext'){tp.i++;typeAsk()}
   else if(a==='match')matchStart();
+  else if(a==='gpgo'){gp.i++;S.path[gpKey()]=gp.i;save();const n=gp.steps[gp.i];n&&n.k==='check'?gpQuiz():chapter()}
+  else if(a==='gpq')gpQuiz();
+  else if(a==='gpback'){gp.i=Math.max(0,gp.i-2);S.path[gpKey()]=gp.i;save();chapter()}
+  else if(a==='gpre'){gp.i=0;gp.wrong=[];S.path[gpKey()]=0;save();chapter()}
+  else if(a==='gpnext')chapter();
   else if(a==='next')next();
   else if(a==='quit'||a==='leave')route()});
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.target.tagName==='INPUT')return;
