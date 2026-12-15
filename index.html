@@ -175,6 +175,9 @@ input.ans:focus{border-color:var(--ink);outline:none}
 .opt.right{animation:pop .4s}
 .opt.wrong{animation:shake .35s}
 .big{animation:zoom .6s cubic-bezier(.2,1.5,.4,1) backwards}
+.combo.c3{font-size:1.08em}.combo.c4{font-size:1.15em}
+.qcard{position:relative}.qcard::before{content:"";position:absolute;inset:-12px;border-radius:18px;pointer-events:none;transition:box-shadow .4s}.qcard.heat2::before{box-shadow:0 0 0 2px #ff8a3d,0 0 22px #ff8a3d66}.qcard.heat3::before{box-shadow:0 0 0 3px #ff5a36,0 0 38px #ff5a3699}.qcard.heat4::before{box-shadow:0 0 0 3px #b98cff,0 0 30px #b98cffaa,0 0 64px #ff5a3699}
+.stk{position:fixed;left:50%;top:max(90px,17%);transform:translate(-50%,-50%);white-space:nowrap;font:700 clamp(30px,8vw,56px)/1 "Space Grotesk";color:#ffb13d;text-shadow:0 3px 0 #0008,0 0 24px #ff5a36}.stk.h3{font-size:clamp(36px,10vw,76px)}.stk.h4{font-size:clamp(40px,11vw,92px);color:#e3d0ff;text-shadow:0 3px 0 #0008,0 0 30px #b98cff}
 .combo.hot{display:inline-block;animation:pulse .5s}
 .xp.bump .meter{animation:pulse .5s}
 .hurry{color:var(--bad);display:inline-block;animation:pulse .5s infinite}
@@ -487,6 +490,7 @@ addEventListener('visibilitychange',()=>document.hidden?flush():pullS()); // an 
 
 // Sound: synthesized with Web Audio, so there are no files to load. Every call comes from a click or key press.
 let AC=null;
+const heat=n=>n>=20?4:n>=10?3:n>=5?2:n>=3?1:0; // streak tier: drives both sound and effects
 function tone(f,d,type,v,at,f2){if(!S.snd)return;try{
   AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
   const t=AC.currentTime+(at||0),o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);
@@ -497,7 +501,10 @@ const sfx={
   tap:()=>tone(520,.05,'square',.03),
   flip:()=>tone(320,.12,'sine',.09,0,640),
   swipe:()=>tone(500,.14,'sine',.06,0,220),
-  ok:c=>{const b=523*2**(Math.min(c||0,8)/12);tone(b,.1,'triangle',.13);tone(b*1.5,.16,'triangle',.13,.07)},
+  // Climbs a five-note scale for 13 right answers in a row (over two octaves), then holds: higher would be shrill. Longer streaks add layers.
+  ok:c=>{c=c||0;const n=Math.min(c,13),b=523*2**((n/5|0)+[0,2,4,7,9][n%5]/12),h=heat(c),v=.13-n*.004;tone(b,.1,'triangle',v);tone(b*1.5,.16,'triangle',v,.07);
+    if(h>0)tone(b*2,.2,'sine',.05,.13);if(h>1)tone(b/2,.22,'triangle',.09);if(h>2)arp([b,b*1.25,b*1.5,b*2],.045,.14,'sine',.05);if(h>3)tone(130,.35,'sine',.16,0,52)},
+  streak:h=>arp([523,659,784,1047,1319,1568].slice(0,2+h),.06,.24,'triangle',.1),
   bad:()=>{tone(196,.16,'sawtooth',.06);tone(147,.22,'sawtooth',.06,.09)},
   chime:()=>arp([784,1047],.09,.3,'sine',.1),
   tick:()=>tone(1200,.03,'square',.04),
@@ -512,6 +519,12 @@ function confetti(x,y,n){if(RM.matches)return;const L=$('#fx'),C=['#ff5a36','#8f
   for(let i=0;i<(n||70);i++){const p=document.createElement('i'),a=Math.random()*Math.PI*2,s=80+Math.random()*(n>30?320:140);p.className='cf';p.style.cssText=`left:${x}px;top:${y}px;background:${C[i%C.length]}`;L.append(p);
     p.animate([{transform:'translate(-50%,-50%) rotate(0)',opacity:1},{transform:`translate(${Math.cos(a)*s}px,${Math.sin(a)*s*.7+(n>30?320:120)}px) rotate(${Math.random()*900-450}deg)`,opacity:0}],{duration:900+Math.random()*800,easing:'cubic-bezier(.15,.7,.4,1)'}).onfinish=()=>p.remove()}}
 const burstAt=(el,n)=>{if(!el)return;const r=el.getBoundingClientRect();confetti(r.left+r.width/2,r.top+r.height/2,n)};
+// Right answer number n in a row: ping, confetti, and a banner at 5, 10, 15, 20, 30, 40…
+function hype(n,el){const h=heat(n);sfx.ok(n);burstAt(el,[16,24,42,70,100][h]);if(!(n===5||n===15||n>0&&n%10===0))return;
+  setTimeout(()=>sfx.streak(h),180);const t=n+' in a row!';if(RM.matches)return pop(t);
+  const b=document.createElement('b');b.className='stk h'+h;b.textContent=(h>3?'⚡ ':'🔥 ')+t;$('#fx').append(b);
+  anim(b,[{transform:'translate(-50%,-50%) scale(.3)',opacity:0},{transform:'translate(-50%,-50%) scale(1.15)',opacity:1,offset:.2},{transform:'translate(-50%,-50%) scale(1)',opacity:1,offset:.7},{transform:'translate(-50%,-90%) scale(1)',opacity:0}],{duration:1300,easing:'ease-out'}).onfinish=()=>b.remove();
+  if(h>2)for(const x of [.08,.92])confetti(innerWidth*x,innerHeight*.45,h>3?60:35)}
 const shake=el=>anim(el,[{transform:'translateX(0)'},{transform:'translateX(-7px)'},{transform:'translateX(7px)'},{transform:'translateX(-4px)'},{transform:'translateX(0)'}],{duration:320});
 const RANKS=['Rookie','Apprentice','Scholar','Specialist','Expert','Master','Grandmaster'];
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -679,7 +692,7 @@ function typeAsk(){const c=C();if(tp.i>=tp.deck.length){if(tp.score===tp.deck.le
   <form id="typeform" class="row"><input class="ans" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your answer" placeholder="Type the term…"><button class="btn">Check</button><button type="button" class="btn alt ink" data-act="giveup">I don't know</button></form><div id="fb"></div></div>`;
   $('#ans').focus()}
 function grade(giveUp){if(tp.ans!==null)return;const k=tp.deck[tp.i],t=C().T[k],v=$('#ans').value;if(!giveUp&&!v.trim())return;const fx=giveUp?null:autofix(v,sub),ok=!giveUp&&(fx?norm(fx)===norm(t[0]):close(v,t[0])),fixed=fx&&!formsOf(fx).includes(norm(v));tp.ans=ok;$('#ans').disabled=true;if(fixed)$('#ans').value=strip(fx);
-  if(ok){credit(k);sfx.ok(tp.score);burstAt($('#ans'),16)}else{S.miss[tid(k)]=1;save();sfx.bad();shake($('#ans'))}
+  if(ok){credit(k);hype(tp.st=(tp.st||0)+1,$('#ans'))}else{tp.st=0;S.miss[tid(k)]=1;save();sfx.bad();shake($('#ans'))}
   $('#fb').innerHTML=`<div class="fb${ok?'':' no'}">${fixed?`<p class="note">Autocorrected “${esc(v.trim())}” to <b>${fx}</b></p>`:''}<b>${ok?(fx?'Correct!':'Close enough!'):'Not quite.'}</b> The term is <b>${t[0]}</b>.<div class="row"><button class="btn" data-act="tnext">Next (Enter)</button>${ok?'':'<button class="btn alt ink" data-act="override">I was right</button>'}</div></div>`;
   $('[data-act=tnext]').focus()}
 function credit(k){tp.score++;S.best[tid(k)]=1;delete S.miss[tid(k)];gain(10)}
@@ -714,20 +727,21 @@ function start(mode){if(mode==='gnew'){delete S.gnt[sub.id];mode='gauntlet'}cons
     if(r<lastR&&r<=5&&r>0)sfx.tick();lastR=r;if(r<=0)finish()},250);
   ask()}
 const mult=c=>1+Math.min(Math.max(c-1,0),4)*.25;
+const comboTag=n=>`<span class="sp combo${n>1?' hot c'+heat(n):''}">${n>1?`${['','','🔥 ','🔥🔥 ','⚡🔥 '][heat(n)]}${n} in a row · XP ×${mult(n)}`:''}</span>`;
 function ask(){sayStop();const q=run.qs[run.i];run.ans=false;run.ch=q.opts||shuf([q.ok,...q.bad]);const sp=run.mode==='speed',n=run.qs.length;
   app.innerHTML=`<section class="band" style="--c:${col(sub,q.c)}"><div class="wrap narrow">
   <div class="qtop"><button class="btn alt ink" data-act="quit" style="min-height:40px;padding:6px 14px">Quit</button>
   <span>${sp?`<b id="tm">${Math.ceil((run.end-Date.now())/1000)}s</b> · ${run.score} correct`:`Question ${run.i+1} of ${n}`}</span>
-  <span class="sp combo${run.combo>1?' hot':''}">${run.combo>1?'Combo ×'+mult(run.combo)+(run.combo>=5?' · on fire!':''):''}</span></div>
+  ${comboTag(run.combo)}</div>
   <div class="prog"><i style="width:${sp?Math.max(0,(run.end-Date.now())/600):100*run.i/n}%"></i></div>
-  <div class="qcard"><p class="qch">${run.mode==='path'?(run.i>=run.n0?'Second try · ':'Quick check · '):run.mode==='tf'?'True or false · ':run.mode==='gap'?'Fill the gap · ':run.mode==='cards'?'Card test · ':run.mode==='gauntlet'?'The Gauntlet · ':''}Chapter ${q.c+1} · ${sub.ch[q.c].t}</p><h2 class="${q.long?'long':''}">${q.q}</h2>${run.mode==='path'&&TTS?`<div class="gphd"><button class="say" data-say="qsay" aria-pressed="false">▶ Listen</button></div><div id="qsay" hidden><p>${q.q}</p>${run.ch.map((a,k)=>`<p>Choice ${k+1}: ${a}</p>`).join('')}</div>`:''}${q.img&&q.img.w==='q'?fig(q.img.f):''}
+  <div class="qcard heat${heat(run.combo)}"><p class="qch">${run.mode==='path'?(run.i>=run.n0?'Second try · ':'Quick check · '):run.mode==='tf'?'True or false · ':run.mode==='gap'?'Fill the gap · ':run.mode==='cards'?'Card test · ':run.mode==='gauntlet'?'The Gauntlet · ':''}Chapter ${q.c+1} · ${sub.ch[q.c].t}</p><h2 class="${q.long?'long':''}">${q.q}</h2>${run.mode==='path'&&TTS?`<div class="gphd"><button class="say" data-say="qsay" aria-pressed="false">▶ Listen</button></div><div id="qsay" hidden><p>${q.q}</p>${run.ch.map((a,k)=>`<p>Choice ${k+1}: ${a}</p>`).join('')}</div>`:''}${q.img&&q.img.w==='q'?fig(q.img.f):''}
   <div class="opts${q.opts?' two':''}">${run.ch.map((a,k)=>`<button class="opt" data-k="${k}" style="--i:${k+2}"><kbd>${q.opts?a[0]:k+1}</kbd><span>${a}</span></button>`).join('')}</div>
   <div id="fb"></div></div></div></section>`}
 function answer(k){if(!run||run.ans)return;run.ans=true;const q=run.qs[run.i],ok=run.ch[k]===q.ok;if(run.mode==='cards'){if(ok)S.known[q.id]=1;else delete S.known[q.id]}
   $$('.opt').forEach((b,j)=>{b.disabled=true;if(run.ch[j]===q.ok)b.classList.add('right');else if(j===k)b.classList.add('wrong')});
   if(ok){if(run.mode==='path'&&run.miss.has(q.id))run.fixed.add(q.id);run.score++;run.combo++;run.maxc=Math.max(run.maxc,run.combo);const p=(run.track?10:6)*mult(run.combo);run.xp+=p;if(run.track){S.best[q.id]=1;delete S.miss[q.id]}gain(p);
-    sfx.ok(run.combo);burstAt($$('.opt')[k],run.combo>=5?40:16)}
-  else{if(run.combo>=3)pop('Combo broken');run.combo=0;if(run.mode==='path'){run.miss.add(q.id);S.pathx[gpKey()]=1;if((run.tries[q.id]=(run.tries[q.id]||0)+1)<2)run.qs.push(q)}if(run.track){S.miss[q.id]=1;save()}sfx.bad()}
+    hype(run.combo,$$('.opt')[k]);$('.qcard').className='qcard heat'+heat(run.combo);$('.combo').outerHTML=comboTag(run.combo)}
+  else{if(run.combo>=3)pop(`Streak ended at ${run.combo}`);$('.qcard').className='qcard';$('.combo').outerHTML=comboTag(0);run.combo=0;if(run.mode==='path'){run.miss.add(q.id);S.pathx[gpKey()]=1;if((run.tries[q.id]=(run.tries[q.id]||0)+1)<2)run.qs.push(q)}if(run.track){S.miss[q.id]=1;save()}sfx.bad()}
   const g=$('.gap');if(g){g.textContent=strip(q.ok);g.style.color='inherit'}
   const last=run.mode!=='speed'&&run.i+1>=run.qs.length;
   $('#fb').innerHTML=`<div class="fb${ok?'':' no'}"><b>${ok?'Correct!':'Not quite.'}</b>${ok||q.opts?'':` Answer: ${q.ok}`}<p>${q.long?'':q.x||''}</p>${!ok&&run.mode==='path'?gpHint(q):''}${q.img&&q.img.w==='a'?fig(q.img.f):''}<div class="row"><button class="btn" data-act="next">${last?(run.mode==='path'?'Continue':'See results'):'Next'} (Enter)</button></div></div>`;
