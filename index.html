@@ -526,9 +526,9 @@ const strip=h=>h.replace(/<[^>]+>/g,'').replace(/"/g,'');
 // Answer checking for "Type it": ignore case, accents, spaces and punctuation; allow small typos
 const norm=s=>strip(s).toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g,'').replace(/[^\p{L}\p{N}]+/gu,'');
 function lev(a,b){const d=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]!==b[j-1]));p=t}}return d[b.length]}
+const formsOf=term=>[term,term.replace(/\(.*?\)/g,''),...(term.match(/\((.*?)\)/g)||[]).map(x=>x.slice(1,-1))].map(norm).filter(Boolean);
 function close(v,term){const a=norm(v);if(!a)return false;
-  const forms=[term,term.replace(/\(.*?\)/g,''),...(term.match(/\((.*?)\)/g)||[]).map(x=>x.slice(1,-1))].map(norm).filter(Boolean);
-  return forms.some(f=>lev(a,f)<=(f.length>=12?2:f.length>=6?1:0))}
+  return formsOf(term).some(f=>lev(a,f)<=(f.length>=12?2:f.length>=6?1:0))}
 console.assert(close('Hund rule',"Hund's rule")&&close('molarty','Molarity')&&close('Z','Atomic number (Z)')&&!close('mass','Molarity')&&!close('','x'),'close() self-check failed');
 
 // Build question pools per subject: written questions + one "which term" question per flashcard
@@ -660,14 +660,25 @@ function pane(){const c=C(),p=$('#pane'),rd=S.read[sub.id+':'+cur];
   if(tab==='gap'){const n=bolds().length;p.innerHTML=intro('Fill the gap',`A key phrase is blanked out of a lesson point. Pick what fills it. ${n} key phrases in this chapter.`,'Seeing ideas in their sentence builds connections that bare terms miss.','data-go="gap"',n<4)}}
 
 // Type it
+// Autocorrect for "Type it": snap a misspelling to the nearest term in the whole subject, without looking at the expected answer,
+// so a wrong idea stays wrong. Input made only of real course words ("hypotonic") is never changed into a look-alike term.
+function autofix(v,s){const a=norm(v);if(!a)return null;
+  const ac=s.ac||(s.ac={t:[...new Map(s.ch.flatMap(c=>c.T.map(t=>[norm(t[0]),t[0]]))).values()].map(t=>[t,formsOf(t)]),
+    w:new Set(JSON.stringify(s.ch).replace(/<[^>]+>/g,' ').split(/[^\p{L}\p{N}]+/u).map(norm))});
+  const hit=ac.t.filter(([,f])=>f.includes(a));if(hit.length)return hit.length===1?hit[0][0]:null;
+  if(v.split(/[^\p{L}\p{N}]+/u).filter(Boolean).every(w=>ac.w.has(norm(w))))return null;
+  let best=null,bd=99,tie=false;for(const [t,f] of ac.t)for(const x of f){const d=x.length<5?99:lev(a,x);if(d>x.length*.3)continue;if(d<bd){best=t;bd=d;tie=false}else if(d===bd&&t!==best)tie=true}
+  return tie?null:best}
+console.assert((()=>{const s={ch:[{T:[['Hypertonic','more solute than a hypotonic one'],['Photosynthesis','x'],['Mitosis','x'],['Meiosis','x']]}]};
+  return autofix('fotosinthesis',s)==='Photosynthesis'&&autofix('hypotonic',s)===null&&autofix('meiosis',s)==='Meiosis'&&autofix('james',s)===null})(),'autofix self-check');
 function typeAsk(){const c=C();if(tp.i>=tp.deck.length){if(tp.score===tp.deck.length&&!tp.ov&&tp.deck.length)flawless('type');$('#pane').innerHTML=`<div class="narrow"><h2>Round done</h2><p class="big">${tp.score} / ${tp.deck.length}</p><div class="row"><button class="btn" data-act="type">Another round</button><button class="btn alt ink" data-tab="cards">Review flashcards</button></div></div>`;return}
   const t=c.T[tp.deck[tp.i]];tp.ans=null;
   $('#pane').innerHTML=`<div class="narrow"><p class="note">Term ${tp.i+1} of ${tp.deck.length} · ${tp.score} right</p><div class="card back-side"><span class="face">${t[1]}</span><small>Type the term</small></div>
   <form id="typeform" class="row"><input class="ans" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your answer" placeholder="Type the term…"><button class="btn">Check</button><button type="button" class="btn alt ink" data-act="giveup">I don't know</button></form><div id="fb"></div></div>`;
   $('#ans').focus()}
-function grade(giveUp){if(tp.ans!==null)return;const k=tp.deck[tp.i],t=C().T[k],v=$('#ans').value;if(!giveUp&&!v.trim())return;const ok=!giveUp&&close(v,t[0]);tp.ans=ok;$('#ans').disabled=true;
+function grade(giveUp){if(tp.ans!==null)return;const k=tp.deck[tp.i],t=C().T[k],v=$('#ans').value;if(!giveUp&&!v.trim())return;const fx=giveUp?null:autofix(v,sub),ok=!giveUp&&(fx?norm(fx)===norm(t[0]):close(v,t[0])),fixed=fx&&!formsOf(fx).includes(norm(v));tp.ans=ok;$('#ans').disabled=true;if(fixed)$('#ans').value=strip(fx);
   if(ok){credit(k);sfx.ok(tp.score);burstAt($('#ans'),16)}else{S.miss[tid(k)]=1;save();sfx.bad();shake($('#ans'))}
-  $('#fb').innerHTML=`<div class="fb${ok?'':' no'}"><b>${ok?(norm(v)===norm(t[0])?'Correct!':'Close enough!'):'Not quite.'}</b> The term is <b>${t[0]}</b>.<div class="row"><button class="btn" data-act="tnext">Next (Enter)</button>${ok?'':'<button class="btn alt ink" data-act="override">I was right</button>'}</div></div>`;
+  $('#fb').innerHTML=`<div class="fb${ok?'':' no'}">${fixed?`<p class="note">Autocorrected “${esc(v.trim())}” to <b>${fx}</b></p>`:''}<b>${ok?(fx?'Correct!':'Close enough!'):'Not quite.'}</b> The term is <b>${t[0]}</b>.<div class="row"><button class="btn" data-act="tnext">Next (Enter)</button>${ok?'':'<button class="btn alt ink" data-act="override">I was right</button>'}</div></div>`;
   $('[data-act=tnext]').focus()}
 function credit(k){tp.score++;S.best[tid(k)]=1;delete S.miss[tid(k)];gain(10)}
 
