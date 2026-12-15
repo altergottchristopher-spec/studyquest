@@ -516,8 +516,8 @@ const shake=el=>anim(el,[{transform:'translateX(0)'},{transform:'translateX(-7px
 const RANKS=['Rookie','Apprentice','Scholar','Specialist','Expert','Master','Grandmaster'];
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 // Wrong answers that look like the right one: same kind (number / one word / phrase), closest length; pick 3 of the 6 nearest so they vary
-const near=(pool,ok,n=3)=>{const tx=x=>String(x).replace(/<[^>]+>/g,''),kind=x=>/^[d.,−-]/.test(tx(x))?0:tx(x).trim().includes(' ')?2:1,K=kind(ok),L=tx(ok).length,
-  sc=x=>(kind(x)!==K)*1e3+Math.abs(tx(x).length-L);return shuf([...new Set(pool)].filter(x=>x!==ok).sort((a,b)=>sc(a)-sc(b)).slice(0,6)).slice(0,n)};
+const near=(pool,ok,n=3)=>{const tx=x=>String(x).replace(/<[^>]+>/g,''),kind=x=>/^[\d.,−-]/.test(tx(x))?0:tx(x).trim().includes(' ')?2:1,K=kind(ok),L=tx(ok).length,
+  sc=x=>(kind(x)!==K)*1e3+Math.abs(tx(x).length-L);const all=[...new Set(pool)].filter(x=>x!==ok),same=all.filter(x=>kind(x)===K);return shuf((same.length>=n?same:all).sort((a,b)=>sc(a)-sc(b)).slice(0,same.length>=n?6:n)).slice(0,n)};
 console.assert(near(['a b','7','ccccc','dd','e'],'xx',1)[0]!=='7'&&near(['1','2','3','word'],'5').every(x=>x!=='word'),'near self-check');
 const day=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
 const lvl=x=>Math.floor(Math.sqrt(x/50))+1,need=l=>50*(l-1)**2,rank=()=>RANKS[Math.min(lvl(S.xp)-1,RANKS.length-1)];
@@ -555,7 +555,7 @@ const curStreak=s=>{const y=new Date();y.setDate(y.getDate()-1);return (s.last==
 const starsAll=()=>SUB.reduce((a,s)=>a+s.ch.reduce((b,_,i)=>b+stars(mastery(s,i)),0),0);
 
 // Borders: each chapter has 8 challenges, one per study mode; a perfect round (or full completion for Learn and Flashcards) clears it.
-const CHAL=[['learn','Learn','Finish the lesson'],['path','Guided path','Finish the path with no misses'],['cards','Flashcards','Know every card'],['quiz','Quiz','Score 10 / 10'],['type','Type it','Get every term, no “I was right”'],['match','Match','A round with no wrong pairs'],['tf','True or false','Score 10 / 10'],['gap','Fill the gap','Score 10 / 10']];
+const CHAL=[['learn','Learn','Finish the lesson'],['path','Guided path','Finish the path with no misses'],['cards','Flashcards','Know every card: mark them all, or ace the card test'],['quiz','Quiz','Score 10 / 10'],['type','Type it','Get every term, no “I was right”'],['match','Match','A round with no wrong pairs'],['tf','True or false','Score 10 / 10'],['gap','Fill the gap','Score 10 / 10']];
 const chalDone=(s,ci)=>{const k=s.id+':'+ci,f=S.flaw[k]||{},c=s.ch[ci];return CHAL.map(([m])=>m==='learn'?!!S.read[k]:m==='cards'?c.T.length>0&&c.T.every((_,i)=>S.known[s.id+':'+ci+'t'+i]):!!f[m])};
 const TIERS=[[8,'black','Black border'],[7,'gold','Gold border'],[5,'silver','Silver border'],[3,'bronze','Bronze border']];
 const tierOf=(s,ci)=>{const n=chalDone(s,ci).filter(Boolean).length;return TIERS.find(t=>n>=t[0])||null};
@@ -649,10 +649,10 @@ function pane(){const c=C(),p=$('#pane'),rd=S.read[sub.id+':'+cur];
     const kn=c.T.filter((_,i)=>S.known[tid(i)]).length;
     if(fc.b!=null){const i=fc.b,t=c.T[i];p.innerHTML=`<div class="narrow"><p class="note">Browsing · card ${i+1} of ${c.T.length}${S.known[tid(i)]?' · known':''}</p><button class="card${fc.f?' back-side':''}" data-act="flip" aria-label="Flip card"><span class="face">${fc.f?t[1]:t[0]}</span><small>${fc.f?'Definition':'Term · tap or press Space to flip'}</small></button>
     <div class="row"><button class="btn alt ink" data-act="fcprev" ${i?'':'disabled'}>← Previous</button><button class="btn" data-act="fcnext" ${i<c.T.length-1?'':'disabled'}>Next →</button><button class="btn alt ink" data-act="redeck">Done browsing</button><button class="btn alt ink rst" data-act="fcreset" title="Clears your known cards for this chapter">Reset progress</button></div></div>`;return}
-    if(fc.i>=fc.deck.length){p.innerHTML=`<div class="narrow"><h2>Deck finished</h2><p>You know ${kn} of ${c.T.length} terms.</p><div class="row"><button class="btn" data-act="redeck">Go again</button><button class="btn alt ink" data-act="fcbrowse">Browse all cards</button><button class="btn alt ink rst" data-act="fcreset" title="Clears your known cards for this chapter">Reset progress</button><button class="btn alt ink" data-tab="type">Test recall: Type it</button></div></div>`;return}
+    if(fc.i>=fc.deck.length){p.innerHTML=`<div class="narrow"><h2>Deck finished</h2><p>You know ${kn} of ${c.T.length} terms. The test asks every card: right answers count as known, and missed cards go back in your deck.</p><div class="row"><button class="btn" data-go="cards">Test yourself</button><button class="btn alt ink" data-act="redeck">Go again</button><button class="btn alt ink" data-act="fcbrowse">Browse all cards</button><button class="btn alt ink rst" data-act="fcreset" title="Clears your known cards for this chapter">Reset progress</button><button class="btn alt ink" data-tab="type">Test recall: Type it</button></div></div>`;return}
     const t=c.T[fc.deck[fc.i]];
     p.innerHTML=`<div class="narrow"><button class="card${fc.f?' back-side':''}" data-act="flip" aria-label="Flip card"><span class="face">${fc.f?t[1]:t[0]}</span><small>${fc.f?'Definition':'Term · tap or press Space to flip'}</small></button>
-    <div class="row"><button class="btn alt ink" data-act="again">Again (1)</button><button class="btn" data-act="got">Got it (2)</button><span class="note">Card ${fc.i+1} of ${fc.deck.length} · ${kn}/${c.T.length} known</span></div><div class="row fcx">${fc.i?'<button class="btn alt ink" data-act="fcback">← Back</button>':''}<button class="btn alt ink" data-act="fcbrowse">Browse all cards</button><button class="btn alt ink rst" data-act="fcreset" title="Clears your known cards for this chapter">Reset progress</button></div></div>`}
+    <div class="row"><button class="btn alt ink" data-act="again">Again (1)</button><button class="btn" data-act="got">Got it (2)</button><span class="note">Card ${fc.i+1} of ${fc.deck.length} · ${kn}/${c.T.length} known</span></div><div class="row fcx">${fc.i?'<button class="btn alt ink" data-act="fcback">← Back</button>':''}<button class="btn alt ink" data-go="cards">Test yourself</button><button class="btn alt ink" data-act="fcbrowse">Browse all cards</button><button class="btn alt ink rst" data-act="fcreset" title="Clears your known cards for this chapter">Reset progress</button></div></div>`}
   if(tab==='quiz'){const m=mastery(sub,cur);p.innerHTML=intro(`Chapter ${cur+1} quiz`,`10 questions from a pool of ${sub.P[cur].length}. Mastery: ${Math.round(m*100)}% ${starStr(stars(m))}`,'Questions you haven’t gotten right yet come first. Each explanation shows why, not just what.','data-go="quiz"')}
   if(tab==='type')p.innerHTML=intro('Type it',`See a definition, type the term. ${Math.min(10,c.T.length)} terms per round, 10 XP each.`,'Typos within a letter or two count. If your wording is right but marked wrong, press “I was right”.','data-act="type"',!c.T.length);
   if(tab==='match'){const b=S.match[sub.id+':'+cur];p.innerHTML=intro('Match',`Pair ${Math.min(6,c.T.length)} terms with their definitions as fast as you can.${b?' Best time: '+b+'s.':''}`,'Tap a card, then its partner. Wrong pairs add to your mistakes; a clean round earns 30 XP.','data-act="match"',c.T.length<2)}
@@ -703,8 +703,8 @@ function tfItems(){const T=C().T;return shuf(T.map((_,i)=>i)).slice(0,10).map(i=
   return{c:cur,q:`<b>${T[i][0]}</b> means: “${o[1]}”`,ok:tr?'True':'False',opts:['True','False'],x:`<b>${T[i][0]}</b>: ${T[i][1]}`}})}
 function gapItems(){const all=bolds();return shuf(C().L.flatMap(l=>[...l.matchAll(/<b>(.*?)<\/b>/g)].map(m=>({c:cur,long:1,q:l.replace(m[0],'<span class="gap">blank</span>'),ok:m[1],bad:near(all,m[1]),x:l})))).slice(0,8)}
 function start(mode){if(mode==='gnew'){delete S.gnt[sub.id];mode='gauntlet'}const s=sub,g=mode==='gauntlet'&&S.gnt[sub.id],pick=(a,n)=>a.map(q=>[(S.best[q.id]?1:0)+Math.random(),q]).sort((a,b)=>a[0]-b[0]).slice(0,n).map(z=>z[1]);
-  const qs=mode==='quiz'?pick(s.P[cur],10):mode==='mix'?pick(s.ALL,15):mode==='review'?shuf(missIn(s)).slice(0,20):mode==='speed'?shuf(s.ALL):mode==='gauntlet'?(g?g.ids.map(id=>s.ALL.find(q=>q.id===id)).filter(Boolean):shuf(s.ALL)):mode==='tf'?tfItems():gapItems();
-  if(!qs.length)return;clearInterval(timer);
+  const qs=mode==='quiz'?pick(s.P[cur],10):mode==='mix'?pick(s.ALL,15):mode==='review'?shuf(missIn(s)).slice(0,20):mode==='speed'?shuf(s.ALL):mode==='gauntlet'?(g?g.ids.map(id=>s.ALL.find(q=>q.id===id)).filter(Boolean):shuf(s.ALL)):mode==='cards'?shuf(s.P[cur].filter(q=>/t\d+$/.test(q.id))):mode==='tf'?tfItems():gapItems();
+  if(!qs.length)return;clearInterval(timer);if(mode==='cards')fc=null;
   run={mode,qs,i:g?Math.min(g.i,qs.length-1):0,score:g?g.score:0,combo:0,maxc:g?g.maxc:0,xp:0,ans:false,track:!['tf','gap'].includes(mode),end:mode==='speed'?Date.now()+60000:0};
   let lastR=61;
   if(mode==='speed')timer=setInterval(()=>{const r=Math.max(0,Math.ceil((run.end-Date.now())/1000)),e=$('#tm');if(e){e.textContent=r+'s';e.classList.toggle('hurry',r<=10)}
@@ -717,10 +717,10 @@ function ask(){sayStop();const q=run.qs[run.i];run.ans=false;run.ch=q.opts||shuf
   <span>${sp?`<b id="tm">${Math.ceil((run.end-Date.now())/1000)}s</b> · ${run.score} correct`:`Question ${run.i+1} of ${n}`}</span>
   <span class="sp combo${run.combo>1?' hot':''}">${run.combo>1?'Combo ×'+mult(run.combo)+(run.combo>=5?' · on fire!':''):''}</span></div>
   <div class="prog"><i style="width:${sp?Math.max(0,(run.end-Date.now())/600):100*run.i/n}%"></i></div>
-  <div class="qcard"><p class="qch">${run.mode==='path'?(run.i>=run.n0?'Second try · ':'Quick check · '):run.mode==='tf'?'True or false · ':run.mode==='gap'?'Fill the gap · ':run.mode==='gauntlet'?'The Gauntlet · ':''}Chapter ${q.c+1} · ${sub.ch[q.c].t}</p><h2 class="${q.long?'long':''}">${q.q}</h2>${run.mode==='path'&&TTS?`<div class="gphd"><button class="say" data-say="qsay" aria-pressed="false">▶ Listen</button></div><div id="qsay" hidden><p>${q.q}</p>${run.ch.map((a,k)=>`<p>Choice ${k+1}: ${a}</p>`).join('')}</div>`:''}${q.img&&q.img.w==='q'?fig(q.img.f):''}
+  <div class="qcard"><p class="qch">${run.mode==='path'?(run.i>=run.n0?'Second try · ':'Quick check · '):run.mode==='tf'?'True or false · ':run.mode==='gap'?'Fill the gap · ':run.mode==='cards'?'Card test · ':run.mode==='gauntlet'?'The Gauntlet · ':''}Chapter ${q.c+1} · ${sub.ch[q.c].t}</p><h2 class="${q.long?'long':''}">${q.q}</h2>${run.mode==='path'&&TTS?`<div class="gphd"><button class="say" data-say="qsay" aria-pressed="false">▶ Listen</button></div><div id="qsay" hidden><p>${q.q}</p>${run.ch.map((a,k)=>`<p>Choice ${k+1}: ${a}</p>`).join('')}</div>`:''}${q.img&&q.img.w==='q'?fig(q.img.f):''}
   <div class="opts${q.opts?' two':''}">${run.ch.map((a,k)=>`<button class="opt" data-k="${k}" style="--i:${k+2}"><kbd>${q.opts?a[0]:k+1}</kbd><span>${a}</span></button>`).join('')}</div>
   <div id="fb"></div></div></div></section>`}
-function answer(k){if(!run||run.ans)return;run.ans=true;const q=run.qs[run.i],ok=run.ch[k]===q.ok;
+function answer(k){if(!run||run.ans)return;run.ans=true;const q=run.qs[run.i],ok=run.ch[k]===q.ok;if(run.mode==='cards'){if(ok)S.known[q.id]=1;else delete S.known[q.id]}
   $$('.opt').forEach((b,j)=>{b.disabled=true;if(run.ch[j]===q.ok)b.classList.add('right');else if(j===k)b.classList.add('wrong')});
   if(ok){if(run.mode==='path'&&run.miss.has(q.id))run.fixed.add(q.id);run.score++;run.combo++;run.maxc=Math.max(run.maxc,run.combo);const p=(run.track?10:6)*mult(run.combo);run.xp+=p;if(run.track){S.best[q.id]=1;delete S.miss[q.id]}gain(p);
     sfx.ok(run.combo);burstAt($$('.opt')[k],run.combo>=5?40:16)}
@@ -733,11 +733,11 @@ function next(){if(!run)return;run.i++;if(run.mode==='gauntlet'){S.gnt[sub.id]={
   if(run.mode==='speed'&&run.i>=run.qs.length)run.i=0;if(run.mode!=='speed'&&run.i>=run.qs.length)return finish();ask()}
 function finish(){clearInterval(timer);if(!run)return;const r=run;run=null;if(r.mode==='path')return gpDone(r);let note='';if(r.mode==='gauntlet'){delete S.gnt[sub.id];save()}
   if(r.mode==='speed'&&r.score>(S.speed[sub.id]||0)){S.speed[sub.id]=r.score;note='New personal best!';save()}
-  const n=r.mode==='speed'?r.i+(r.ans?1:0):r.qs.length,inCh=['quiz','tf','gap'].includes(r.mode),nm=missIn(sub).length;
-  if(r.mode!=='speed'&&r.score===n){gain(20);note='Perfect run: +20 bonus XP!';if(['quiz','tf','gap'].includes(r.mode))flawless(r.mode);if(r.mode==='gauntlet'&&!S.gfl[sub.id]){S.gfl[sub.id]=1;save();note+=' Flawless Gauntlet!'}}
+  const n=r.mode==='speed'?r.i+(r.ans?1:0):r.qs.length,inCh=['quiz','tf','gap','cards'].includes(r.mode),nm=missIn(sub).length;
+  if(r.mode!=='speed'&&r.score===n){gain(20);note='Perfect run: +20 bonus XP!';if(['quiz','tf','gap'].includes(r.mode))flawless(r.mode);if(r.mode==='cards')note+=' Every card known: Flashcards challenge complete!';if(r.mode==='gauntlet'&&!S.gfl[sub.id]){S.gfl[sub.id]=1;save();note+=' Flawless Gauntlet!'}}
   const great=note||r.score>=n*.7;setTimeout(great?sfx.win:sfx.done,150);if(great)setTimeout(()=>confetti(innerWidth/2,innerHeight/3,note?140:70),200);
   app.innerHTML=`<section class="band"><div class="wrap narrow"><h2>${r.mode==='speed'?'Time!':r.mode==='gauntlet'?'Gauntlet complete!':'Round complete'}</h2>
-  <p class="big">${r.score}${r.mode==='speed'?'':' / '+n}</p>${note?`<p><b>${note}</b></p>`:''}
+  <p class="big">${r.score}${r.mode==='speed'?'':' / '+n}</p>${note?`<p><b>${note}</b></p>`:r.mode==='cards'?`<p>${n-r.score} missed card${n-r.score>1?'s':''} went back into your deck. Study ${n-r.score>1?'them':'it'}, then test again.</p>`:''}
   <div class="stats"><div><b>${Math.round(r.xp)}</b>XP earned</div><div><b>${r.maxc}</b>best combo</div><div><b>${nm}</b>mistakes to fix</div>${r.mode==='quiz'?`<div><b>${starStr(stars(mastery(sub,cur)))}</b>chapter stars</div>`:''}</div>
   <div class="row"><button class="btn" data-go="${r.mode}">Play again</button>${nm?'<button class="btn alt ink" data-go="review">Fix mistakes</button>':''}<button class="btn alt ink" data-act="leave">${inCh?'Back to chapter':'Back to chapters'}</button></div></div></section>`;
   hud()}
