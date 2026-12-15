@@ -141,12 +141,12 @@ input.ans:focus{border-color:var(--ink);outline:none}
 .opt:disabled{cursor:default}
 .fb{margin-top:18px;padding:14px 16px;border-radius:12px;background:var(--card);border-inline-start:5px solid var(--ok)}
 .fb.no{border-color:var(--bad)}.fb p{margin:4px 0 0}
-.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-top:16px}
-.mc{min-height:96px;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-size:14px;line-height:1.35;transition:opacity .3s}
-.mc.t{font:700 17px/1.2 "Space Grotesk";background:var(--c);color:var(--tink)}
-.mc.sel{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
-.mc.bad{border-color:var(--bad)}
-.mc.ok{border-color:var(--ok);opacity:.25;cursor:default}
+.mgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(112px,auto);gap:10px;margin-top:16px}
+.mc{min-height:96px;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-size:15px;line-height:1.3;color:var(--ink);overflow-wrap:anywhere;hyphens:auto;touch-action:manipulation;transition:opacity .25s,visibility .25s}
+.mc.sel{border-color:var(--c);background:color-mix(in srgb,var(--c) 28%,var(--card));box-shadow:0 0 0 2px var(--c)}
+.mc.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 22%,var(--card))}
+.mpen{color:var(--bad);font-weight:700}
+.mc.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 30%,var(--card));opacity:0;visibility:hidden;transition-delay:.15s}
 .sndb{min-height:36px;padding:4px 12px;border-radius:99px;border:1px solid #ffffff55;background:transparent;color:#fff;font-size:13px}
 .sndb[aria-pressed=false]{opacity:.6}
 /* Accounts */
@@ -379,7 +379,7 @@ details.ref{margin-top:28px;padding:12px 16px;border-radius:12px;background:var(
 .grade{font:700 clamp(56px,10vw,96px)/1 "Space Grotesk";color:var(--acc);animation:zoom .6s cubic-bezier(.2,1.5,.4,1) backwards}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.pop{opacity:1}}
 @media(max-width:1000px){.table{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media(max-width:600px){.table{grid-template-columns:repeat(2,minmax(0,1fr))}.xp .meter{width:80px}.tile{min-height:130px}.mgrid{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.table{grid-template-columns:repeat(2,minmax(0,1fr))}.xp .meter{width:80px}.tile{min-height:130px}.mgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.mc{padding:6px;font-size:13px}}
 </style>
 </head>
 <body>
@@ -655,7 +655,7 @@ function pane(){const c=C(),p=$('#pane'),rd=S.read[sub.id+':'+cur];
     <div class="row"><button class="btn alt ink" data-act="again">Again (1)</button><button class="btn" data-act="got">Got it (2)</button><span class="note">Card ${fc.i+1} of ${fc.deck.length} · ${kn}/${c.T.length} known</span></div><div class="row fcx">${fc.i?'<button class="btn alt ink" data-act="fcback">← Back</button>':''}<button class="btn alt ink" data-go="cards">Test yourself</button><button class="btn alt ink" data-act="fcbrowse">Browse all cards</button><button class="btn alt ink rst" data-act="fcreset" title="Clears your known cards for this chapter">Reset progress</button></div></div>`}
   if(tab==='quiz'){const m=mastery(sub,cur);p.innerHTML=intro(`Chapter ${cur+1} quiz`,`10 questions from a pool of ${sub.P[cur].length}. Mastery: ${Math.round(m*100)}% ${starStr(stars(m))}`,'Questions you haven’t gotten right yet come first. Each explanation shows why, not just what.','data-go="quiz"')}
   if(tab==='type')p.innerHTML=intro('Type it',`See a definition, type the term. ${Math.min(10,c.T.length)} terms per round, 10 XP each.`,'Typos within a letter or two count. If your wording is right but marked wrong, press “I was right”.','data-act="type"',!c.T.length);
-  if(tab==='match'){const b=S.match[sub.id+':'+cur];p.innerHTML=intro('Match',`Pair ${Math.min(6,c.T.length)} terms with their definitions as fast as you can.${b?' Best time: '+b+'s.':''}`,'Tap a card, then its partner. Wrong pairs add to your mistakes; a clean round earns 30 XP.','data-act="match"',c.T.length<2)}
+  if(tab==='match'){const b=S.match[sub.id+':'+cur];p.innerHTML=intro('Match',`Pair ${Math.min(6,c.T.length)} terms with their definitions as fast as you can.${b?' Time to beat: '+b+'s.':''}`,'Tap a tile, then its partner, and both disappear. Each wrong pair adds 1 second. A round with no misses earns 30 XP.','data-act="match"',c.T.length<2)}
   if(tab==='tf')p.innerHTML=intro('True or false','10 rapid calls: does this term go with this definition? Press T or F.','Half the pairings are deliberately wrong, so you have to know each definition exactly.','data-go="tf"',c.T.length<2);
   if(tab==='gap'){const n=bolds().length;p.innerHTML=intro('Fill the gap',`A key phrase is blanked out of a lesson point. Pick what fills it. ${n} key phrases in this chapter.`,'Seeing ideas in their sentence builds connections that bare terms miss.','data-go="gap"',n<4)}}
 
@@ -685,18 +685,19 @@ function credit(k){tp.score++;S.best[tid(k)]=1;delete S.miss[tid(k)];gain(10)}
 // Match
 function matchStart(){const T=C().T,idx=shuf(T.map((_,i)=>i)).slice(0,6);
   mt={cards:shuf(idx.flatMap(i=>[{i,k:'t',v:T[i][0]},{i,k:'d',v:T[i][1]}])),sel:null,left:idx.length,miss:0,t0:Date.now()};
-  $('#pane').innerHTML=`<div class="qtop"><span>Time <b id="mtime">0.0s</b></span><span class="sp note">Mistakes <b id="mmiss">0</b></span></div><div class="mgrid">${mt.cards.map((c,j)=>`<button class="mc ${c.k}" data-m="${j}" style="--i:${j}">${c.v}</button>`).join('')}</div>`;
+  $('#pane').innerHTML=`<div class="qtop"><span>Time <b id="mtime">0.0s</b> <span id="mpen" class="mpen" aria-live="polite"></span></span><span class="sp note">${S.match[sub.id+':'+cur]?`Best <b>${S.match[sub.id+':'+cur]}s</b>`:'No best time yet'}</span><button class="btn alt ink" data-act="match" style="min-height:40px;padding:6px 14px">Restart</button></div><div class="mgrid">${mt.cards.map((c,j)=>`<button class="mc" data-m="${j}" style="--i:${j}">${c.v}</button>`).join('')}</div>`;
+  $('#pane').scrollIntoView({block:'start',behavior:'instant'}); // the clock is running, so show the whole board at once
   clearInterval(timer);timer=setInterval(()=>{const e=$('#mtime');if(e&&mt)e.textContent=((Date.now()-mt.t0)/1000).toFixed(1)+'s'},100)}
 function matchPick(j){const b=$(`[data-m="${j}"]`);if(!mt||b.disabled)return;
   if(mt.sel===null){mt.sel=j;b.classList.add('sel');sfx.tap();anim(b,[{transform:'scale(1)'},{transform:'scale(1.05)'},{transform:'scale(1)'}],{duration:200});return}
   const a=mt.cards[mt.sel],c=mt.cards[j],ab=$(`[data-m="${mt.sel}"]`);ab.classList.remove('sel');
   if(mt.sel===j){mt.sel=null;return}mt.sel=null;
   if(a.i===c.i&&a.k!==c.k){ab.disabled=b.disabled=true;ab.classList.add('ok');b.classList.add('ok');sfx.ok(6-mt.left);
-    for(const x of [ab,b])anim(x,[{transform:'scale(1)'},{transform:'scale(1.1)'},{transform:'scale(.92)'}],{duration:350});burstAt(b,14);if(--mt.left===0)setTimeout(matchDone,350)}
-  else{mt.miss++;$('#mmiss').textContent=mt.miss;sfx.bad();for(const x of [ab,b]){x.classList.add('bad');shake(x);setTimeout(()=>x.classList.remove('bad'),400)}}}
-function matchDone(){clearInterval(timer);const t=+((Date.now()-mt.t0)/1000).toFixed(1),key=sub.id+':'+cur,best=S.match[key],nb=!best||t<best,miss=mt.miss;mt=null;
+    for(const x of [ab,b])anim(x,[{transform:'scale(1)'},{transform:'scale(1.1)'},{transform:'scale(.92)'}],{duration:350});burstAt(b,14);if(--mt.left===0){clearInterval(timer);mt.t=(Date.now()-mt.t0)/1000;const m=mt;setTimeout(()=>mt===m&&matchDone(),450)}}
+  else{mt.miss++;mt.t0-=1000;const e=$('#mpen');e.textContent='+1s';clearTimeout(mt.pt);mt.pt=setTimeout(()=>e.textContent='',700);sfx.bad();for(const x of [ab,b]){x.classList.add('bad');shake(x);setTimeout(()=>x.classList.remove('bad'),400)}}}
+function matchDone(){clearInterval(timer);const t=+mt.t.toFixed(1),key=sub.id+':'+cur,best=S.match[key],nb=!best||t<best,miss=mt.miss;mt=null;
   if(nb)S.match[key]=t;gain(miss?15:30);if(!miss)flawless('match',key);sfx.win();confetti(innerWidth/2,innerHeight/3,nb?120:60);
-  $('#pane').innerHTML=`<div class="narrow"><h2>All matched!</h2><p class="big">${t}s</p><p>${miss} mistake${miss===1?'':'s'} · ${nb?'<b>New best time!</b>':'Best: '+best+'s'}</p><div class="row"><button class="btn" data-act="match">Play again</button><button class="btn alt ink" data-tab="tf">Try True or false</button></div></div>`}
+  $('#pane').innerHTML=`<div class="narrow"><h2>All matched!</h2><p class="big">${t}s</p><p>${miss?`${miss} miss${miss===1?'':'es'} (+${miss}s)`:'No misses'} · ${nb?`<b>New best time!</b>${best?' You beat '+best+'s.':''}`:`Best: ${best}s, ${(t-best).toFixed(1)}s away`}</p><div class="row"><button class="btn" data-act="match">Play again</button><button class="btn alt ink" data-tab="tf">Try True or false</button></div></div>`}
 
 // Choice rounds: quiz, mixed, review, speed, true/false, fill the gap
 function tfItems(){const T=C().T;return shuf(T.map((_,i)=>i)).slice(0,10).map(i=>{const tr=Math.random()<.5,o=tr?T[i]:T[(i+1+(Math.random()*(T.length-1)|0))%T.length];
