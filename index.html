@@ -149,6 +149,7 @@ input.ans:focus{border-color:var(--ink);outline:none}
 .mc.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 30%,var(--card));opacity:0;visibility:hidden;transition-delay:.15s}
 .sndb{min-height:36px;padding:4px 12px;border-radius:99px;border:1px solid #ffffff55;background:transparent;color:#fff;font-size:13px}
 .sndb[aria-pressed=false]{opacity:.6}
+@media(max-width:600px){.hud{gap:8px 5px}.hud .sndb{padding-inline:6px;font-size:12px}.hud .lbb{padding-inline:8px!important;gap:0}.hud #acct{padding-inline:4px 8px;gap:6px;font-size:12px;max-width:98px}}
 /* Accounts */
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .av{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:hsl(var(--h) 65% 55%);color:#fff;font:700 14px "Space Grotesk";flex:none}
@@ -393,6 +394,7 @@ details.ref{margin-top:28px;padding:12px 16px;border-radius:12px;background:var(
     <span><b id="stk">0</b>-day streak</span>
     <span><b id="str">0</b> ★</span>
     <button class="sndb" id="snd" aria-pressed="true">Sound on</button>
+    <button class="sndb" id="strict" aria-pressed="false" title="When on, one wrong answer restarts whatever exercise you are in, like the Gauntlet">Reset on miss: off</button>
     <a class="acctb lbb" href="#leaders" title="Leaderboard"><span aria-hidden="true">🏆</span><span>Leaders</span></a>
     <a class="acctb" id="acct" href="#account" title="Accounts"><span class="av" id="acav"></span><span id="acnm"></span></a>
   </div>
@@ -423,7 +425,7 @@ details.ref{margin-top:28px;padding:12px 16px;border-radius:12px;background:var(
 const K='chemquest-v1'; // original key kept so earlier progress still loads
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],app=$('#app');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
-function normS(S){S=Object.assign({xp:0,best:{},miss:{},known:{},read:{},last:'',streak:0,speed:{},match:{},exam:{},snd:true,t:0,gnt:{},path:{},flaw:{},gfl:{},pathx:{}},S||{});
+function normS(S){S=Object.assign({xp:0,best:{},miss:{},known:{},read:{},last:'',streak:0,speed:{},match:{},exam:{},snd:true,strict:false,t:0,gnt:{},path:{},flaw:{},gfl:{},pathx:{}},S||{});
   if(!S.v){ // v1 stored chemistry-only ids like "13q1"; prefix them with the subject id
     const fix=o=>Object.fromEntries(Object.entries(o||{}).map(([a,b])=>[a.includes(':')?a:'chem130:'+a,b]));
     for(const k of ['best','miss','known','read'])S[k]=fix(S[k]);
@@ -693,8 +695,8 @@ function typeAsk(){const c=C();if(tp.i>=tp.deck.length){if(tp.score===tp.deck.le
   <form id="typeform" class="row"><input class="ans" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your answer" placeholder="Type the term…"><button class="btn">Check</button><button type="button" class="btn alt ink" data-act="giveup">I don't know</button></form><div id="fb"></div></div>`;
   $('#ans').focus()}
 function grade(giveUp){if(tp.ans!==null)return;const k=tp.deck[tp.i],t=C().T[k],v=$('#ans').value;if(!giveUp&&!v.trim())return;const fx=giveUp?null:autofix(v,sub),ok=!giveUp&&(fx?norm(fx)===norm(t[0]):close(v,t[0])),fixed=fx&&!formsOf(fx).includes(norm(v));tp.ans=ok;$('#ans').disabled=true;if(fixed)$('#ans').value=strip(fx);
-  if(ok){credit(k);hype(tp.st=(tp.st||0)+1,$('#ans'))}else{tp.st=0;S.miss[tid(k)]=1;save();sfx.bad();shake($('#ans'))}
-  $('#fb').innerHTML=`<div class="fb${ok?'':' no'}">${fixed?`<p class="note">Autocorrected “${esc(v.trim())}” to <b>${fx}</b></p>`:''}<b>${ok?(fx?'Correct!':'Close enough!'):'Not quite.'}</b> The term is <b>${t[0]}</b>.<div class="row"><button class="btn" data-act="tnext">Next (Enter)</button>${ok?'':'<button class="btn alt ink" data-act="override">I was right</button>'}</div></div>`;
+  if(ok){credit(k);hype(tp.st=(tp.st||0)+1,$('#ans'))}else{tp.st=0;tp.dead=S.strict;S.miss[tid(k)]=1;save();sfx.bad();shake($('#ans'))}
+  $('#fb').innerHTML=`<div class="fb${ok?'':' no'}">${fixed?`<p class="note">Autocorrected “${esc(v.trim())}” to <b>${fx}</b></p>`:''}<b>${ok?(fx?'Correct!':'Close enough!'):'Not quite.'}</b> The term is <b>${t[0]}</b>.<div class="row"><button class="btn" data-act="tnext">${!ok&&tp.dead?'Start over':'Next'} (Enter)</button>${ok?'':'<button class="btn alt ink" data-act="override">I was right</button>'}</div></div>`;
   $('[data-act=tnext]').focus()}
 function credit(k){tp.score++;S.best[tid(k)]=1;delete S.miss[tid(k)];gain(10)}
 
@@ -704,13 +706,14 @@ function matchStart(){const T=C().T,idx=shuf(T.map((_,i)=>i)).slice(0,6);
   $('#pane').innerHTML=`<div class="qtop"><span>Time <b id="mtime">0.0s</b> <span id="mpen" class="mpen" aria-live="polite"></span></span><span class="sp note">${S.match[sub.id+':'+cur]?`Best <b>${S.match[sub.id+':'+cur]}s</b>`:'No best time yet'}</span><button class="btn alt ink" data-act="match" style="min-height:40px;padding:6px 14px">Restart</button></div><div class="mgrid">${mt.cards.map((c,j)=>`<button class="mc" data-m="${j}" style="--i:${j}">${c.v}</button>`).join('')}</div>`;
   $('#pane').scrollIntoView({block:'start',behavior:'instant'}); // the clock is running, so show the whole board at once
   clearInterval(timer);timer=setInterval(()=>{const e=$('#mtime');if(e&&mt)e.textContent=((Date.now()-mt.t0)/1000).toFixed(1)+'s'},100)}
-function matchPick(j){const b=$(`[data-m="${j}"]`);if(!mt||b.disabled)return;
+function matchPick(j){const b=$(`[data-m="${j}"]`);if(!mt||mt.dead||b.disabled)return;
   if(mt.sel===null){mt.sel=j;b.classList.add('sel');sfx.tap();anim(b,[{transform:'scale(1)'},{transform:'scale(1.05)'},{transform:'scale(1)'}],{duration:200});return}
   const a=mt.cards[mt.sel],c=mt.cards[j],ab=$(`[data-m="${mt.sel}"]`);ab.classList.remove('sel');
   if(mt.sel===j){mt.sel=null;return}mt.sel=null;
   if(a.i===c.i&&a.k!==c.k){ab.disabled=b.disabled=true;ab.classList.add('ok');b.classList.add('ok');sfx.ok(6-mt.left);
     for(const x of [ab,b])anim(x,[{transform:'scale(1)'},{transform:'scale(1.1)'},{transform:'scale(.92)'}],{duration:350});burstAt(b,14);if(--mt.left===0){clearInterval(timer);mt.t=(Date.now()-mt.t0)/1000;const m=mt;setTimeout(()=>mt===m&&matchDone(),450)}}
-  else{mt.miss++;mt.t0-=1000;const e=$('#mpen');e.textContent='+1s';clearTimeout(mt.pt);mt.pt=setTimeout(()=>e.textContent='',700);sfx.bad();for(const x of [ab,b]){x.classList.add('bad');shake(x);setTimeout(()=>x.classList.remove('bad'),400)}}}
+  else{mt.miss++;mt.t0-=1000;const e=$('#mpen');e.textContent='+1s';clearTimeout(mt.pt);mt.pt=setTimeout(()=>e.textContent='',700);sfx.bad();for(const x of [ab,b]){x.classList.add('bad');shake(x);setTimeout(()=>x.classList.remove('bad'),400)}
+    if(S.strict){clearInterval(timer);mt.dead=1;pop('Wrong pair: new board');const m=mt;setTimeout(()=>mt===m&&matchStart(),900)}}}
 function matchDone(){clearInterval(timer);const t=+mt.t.toFixed(1),key=sub.id+':'+cur,best=S.match[key],nb=!best||t<best,miss=mt.miss;mt=null;
   if(nb)S.match[key]=t;gain(miss?15:30);if(!miss)flawless('match',key);sfx.win();confetti(innerWidth/2,innerHeight/3,nb?120:60);
   $('#pane').innerHTML=`<div class="narrow"><h2>All matched!</h2><p class="big">${t}s</p><p>${miss?`${miss} miss${miss===1?'':'es'} (+${miss}s)`:'No misses'} · ${nb?`<b>New best time!</b>${best?' You beat '+best+'s.':''}`:`Best: ${best}s, ${(t-best).toFixed(1)}s away`}</p><div class="row"><button class="btn" data-act="match">Play again</button><button class="btn alt ink" data-tab="tf">Try True or false</button></div></div>`}
@@ -742,12 +745,12 @@ function answer(k){if(!run||run.ans)return;run.ans=true;const q=run.qs[run.i],ok
   $$('.opt').forEach((b,j)=>{b.disabled=true;if(run.ch[j]===q.ok)b.classList.add('right');else if(j===k)b.classList.add('wrong')});
   if(ok){if(run.mode==='path'&&run.miss.has(q.id))run.fixed.add(q.id);run.score++;run.combo++;run.maxc=Math.max(run.maxc,run.combo);const p=(run.track?10:6)*mult(run.combo);run.xp+=p;if(run.track){S.best[q.id]=1;delete S.miss[q.id]}gain(p);
     hype(run.combo,$$('.opt')[k]);$('.qcard').className='qcard heat'+heat(run.combo);$('.combo').outerHTML=comboTag(run.combo)}
-  else{if(run.mode==='gauntlet'){run.dead=1;delete S.gnt[sub.id]}if(run.combo>=3)pop(`Streak ended at ${run.combo}`);$('.qcard').className='qcard';$('.combo').outerHTML=comboTag(0);run.combo=0;if(run.mode==='path'){run.miss.add(q.id);S.pathx[gpKey()]=1;if((run.tries[q.id]=(run.tries[q.id]||0)+1)<2)run.qs.push(q)}if(run.track){S.miss[q.id]=1;save()}sfx.bad()}
+  else{if(run.mode==='gauntlet'||S.strict){run.dead=1;clearInterval(timer);if(run.mode==='gauntlet')delete S.gnt[sub.id]}if(run.combo>=3)pop(`Streak ended at ${run.combo}`);$('.qcard').className='qcard';$('.combo').outerHTML=comboTag(0);run.combo=0;if(run.mode==='path'){run.miss.add(q.id);S.pathx[gpKey()]=1;if((run.tries[q.id]=(run.tries[q.id]||0)+1)<2)run.qs.push(q);if(run.dead){gp=null;delete S.path[gpKey()];delete S.pathx[gpKey()]}}if(run.track){S.miss[q.id]=1;save()}sfx.bad()}
   const g=$('.gap');if(g){g.textContent=strip(q.ok);g.style.color='inherit'}
   const last=run.mode!=='speed'&&run.i+1>=run.qs.length;
-  $('#fb').innerHTML=`<div class="fb${ok?'':' no'}"><b>${ok?'Correct!':'Not quite.'}</b>${ok||q.opts?'':` Answer: ${q.ok}`}<p>${q.long?'':q.x||''}</p>${run.dead?`<p><b>The Gauntlet resets.</b> You got ${run.score} of ${run.qs.length} in a row.</p>`:''}${!ok&&run.mode==='path'?gpHint(q):''}${q.img&&q.img.w==='a'?fig(q.img.f):''}<div class="row"><button class="btn" data-act="next">${run.dead?'Start over':last?(run.mode==='path'?'Continue':'See results'):'Next'} (Enter)</button></div></div>`;
+  $('#fb').innerHTML=`<div class="fb${ok?'':' no'}"><b>${ok?'Correct!':'Not quite.'}</b>${ok||q.opts?'':` Answer: ${q.ok}`}<p>${q.long?'':q.x||''}</p>${run.dead?`<p><b>${run.mode==='gauntlet'?'The Gauntlet resets.':run.mode==='path'?'The path goes back to part 1.':'This round resets.'}</b> You got ${run.score}${run.mode==='speed'?'':' of '+run.qs.length} in a row.</p>`:''}${!ok&&run.mode==='path'?gpHint(q):''}${q.img&&q.img.w==='a'?fig(q.img.f):''}<div class="row"><button class="btn" data-act="next">${run.dead?'Start over':last?(run.mode==='path'?'Continue':'See results'):'Next'} (Enter)</button></div></div>`;
   if(ok&&run.mode==='speed')setTimeout(()=>{if(run&&run.ans&&run.qs[run.i]===q)next()},550)}
-function next(){if(!run)return;if(run.dead)return start('gauntlet');run.i++;if(run.mode==='gauntlet'){S.gnt[sub.id]={ids:run.qs.map(q=>q.id),i:run.i,score:run.score,maxc:run.maxc};save()} // resume point survives Quit and reloads
+function next(){if(!run)return;if(run.dead){const m=run.mode;if(m!=='path')return start(m);run=null;return chapter()}run.i++;if(run.mode==='gauntlet'){S.gnt[sub.id]={ids:run.qs.map(q=>q.id),i:run.i,score:run.score,maxc:run.maxc};save()} // resume point survives Quit and reloads
   if(run.mode==='speed'&&run.i>=run.qs.length)run.i=0;if(run.mode!=='speed'&&run.i>=run.qs.length)return finish();ask()}
 function finish(){clearInterval(timer);if(!run)return;const r=run;run=null;if(r.mode==='path')return gpDone(r);let note='';if(r.mode==='gauntlet'){delete S.gnt[sub.id];save()}
   if(r.mode==='speed'&&r.score>(S.speed[sub.id]||0)){S.speed[sub.id]=r.score;note='New personal best!';save()}
@@ -909,9 +912,9 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-go],[data-tab],
   else if(a==='gplook'){gp.look=0;pane()}
   else if(a==='gplprev'||a==='gplnext'){gp.look+=a==='gplnext'?1:-1;pane()}
   else if(a==='gpldone'){delete gp.look;pane()}
-  else if(a==='type'){tp={deck:shuf(c.T.map((_,i)=>i)).slice(0,10),i:0,score:0,ans:null};typeAsk()}
+  else if(a==='type'||a==='tnext'&&tp.dead){tp={deck:shuf(c.T.map((_,i)=>i)).slice(0,10),i:0,score:0,ans:null};typeAsk()}
   else if(a==='giveup')grade(true);
-  else if(a==='override'){if(tp.ans===false){tp.ans=true;tp.ov=1;credit(tp.deck[tp.i])}tp.i++;typeAsk()}
+  else if(a==='override'){if(tp.ans===false){tp.ans=true;tp.ov=1;tp.dead=false;credit(tp.deck[tp.i])}tp.i++;typeAsk()}
   else if(a==='tnext'){tp.i++;typeAsk()}
   else if(a==='match')matchStart();
   else if(a==='gpgo'){gp.i++;S.path[gpKey()]=gp.i;save();const n=gp.steps[gp.i];n&&n.k==='check'?gpQuiz():chapter()}
@@ -938,8 +941,9 @@ function swipe(dir,then){if(busy)return;const a=anim($('.card'),[{transform:'non
   const done=()=>{busy=false;if(!fc||!$(".card"))return;then();fc.f=false;pane();anim($('.card'),[{transform:'scale(.92)',opacity:0},{transform:'none',opacity:1}],{duration:200,easing:'ease-out'});busy=false};
   if(a){busy=true;a.onfinish=done}else done()}
 
-const sb=$('#snd'),sndUI=()=>{sb.textContent=S.snd?'Sound on':'Sound off';sb.setAttribute('aria-pressed',S.snd)};
+const sb=$('#snd'),sndUI=()=>{sb.textContent=S.snd?'Sound on':'Sound off';sb.setAttribute('aria-pressed',S.snd);const r=$('#strict');r.textContent='Reset on miss: '+(S.strict?'on':'off');r.setAttribute('aria-pressed',S.strict)};
 sb.addEventListener('click',()=>{S.snd=!S.snd;save();sndUI();sfx.tap()});
+$('#strict').addEventListener('click',()=>{S.strict=!S.strict;save();sndUI();sfx.tap();pop(S.strict?'One miss now restarts any exercise':'Misses no longer restart exercises')});
 // Read aloud: the browser's own speech synthesis. Uses the most natural English voice the device has; voice and speed are saved per device.
 const TTS='speechSynthesis' in window,TK='studyquest-tts',SAYW={'→':' gives ','⇌':' is in equilibrium with ','×':' times ','−':' minus ','÷':' divided by ','√':' square root of ','Δ':' delta ','≈':' approximately ','≥':' at least ','≤':' at most ','½':' one half ','Σ':' sum of ','·':' ','λ':' lambda ','ν':' nu ','π':' pi ','σ':' sigma ','°':' degrees '};
 const SAYU=[[/\bmol\/L\b/g,'moles per liter'],[/\bg\/mol\b/g,'grams per mole'],[/\/mol\b/g,' per mole'],[/\bkJ\b/g,'kilojoules'],[/°C\b/g,' degrees Celsius'],[/°F\b/g,' degrees Fahrenheit'],
