@@ -182,7 +182,7 @@ Q:[
  ["Adrenaline from the adrenal glands travels in the blood and speeds up the heart. This is…","Endocrine signaling","Paracrine signaling","Autocrine signaling","Direct signaling","Hormones carried in the blood to distant cells are endocrine signals."],
  ["The same hormone makes liver cells release glucose but makes heart cells beat faster. Why?","The two cell types express different receptors and different signaling and response proteins","The hormone changes shape between them","One cell type has no DNA","The hormone is broken down in one of them","A response depends on which genes each cell expresses."],
  ["How is a signaling pathway switched off?","The ligand leaves the receptor, and enzymes such as phosphatases and phosphodiesterase reverse each step","The cell divides","It never is; receptors stay on","More ligand is added","Termination lets the cell respond again to new signals."]],
-V:[['Receptors in under five minutes','i7_VTkhR3UI'],['G-protein-linked receptors','Glu_T6DQuLU'],['Cell signaling (full length)','89W6uACEb7M'],['Signal transduction pathways','qOVkedxDqQo'],['Receptor kinases','D4QXR8Exzjo']]});
+V:[['G-protein-linked receptors','Glu_T6DQuLU'],['Cell signaling (full length)','89W6uACEb7M'],['Signal transduction pathways','qOVkedxDqQo'],['Receptor kinases','D4QXR8Exzjo']]});
 
 add(10,{goals:[
  'Explain the experiments that showed DNA is the genetic material.',
@@ -232,7 +232,7 @@ Q:[
  ["Why does a change in the third base of a codon often leave the protein unchanged?","The code is redundant: several codons, often differing only in the third base, code for the same amino acid","Third bases are never read","Ribosomes fix the mistake","The third base is spliced out","This redundancy buffers many point mutations."],
  ["Insulin is made to be secreted from the cell. Where is it translated?","On ribosomes bound to the rough ER","On free ribosomes, then released into the cytosol","Inside the nucleus","Inside mitochondria","Secreted and endomembrane proteins are made on ER-bound ribosomes."],
  ["Why can bacteria start translating an mRNA before it is fully made?","They have no nucleus, so ribosomes reach the mRNA while it is being transcribed","Their mRNA has no codons","They do not use ribosomes","Their mRNA is double-stranded","In eukaryotes the mRNA must be processed and exported first."]],
-V:[['DNA transcription (basics)','5MfSYnItYvg'],['From DNA to RNA','DKgJPhvCDU8'],['From DNA to protein','bKIpDtJdK8Q'],['Protein synthesis (translation)','kmrUzDYAmEI'],['Rough ER and protein translocation','HUY3dSSthfE'],['Protein trafficking','PlRZtrSSiwY']]});
+V:[['DNA transcription (basics)','5MfSYnItYvg'],['From DNA to RNA','DKgJPhvCDU8'],['From DNA to protein','bKIpDtJdK8Q'],['Rough ER and protein translocation','HUY3dSSthfE'],['Protein trafficking','PlRZtrSSiwY']]});
 
 add(14,{goals:[
  'List ways a mutation can change a polypeptide: silent, missense, nonsense and frameshift.',

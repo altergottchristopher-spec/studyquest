@@ -106,7 +106,7 @@ a.tile:hover{transform:translateY(-3px)}
 .gphint{margin:10px 0 0;padding:10px 14px;border-radius:10px;background:color-mix(in srgb,var(--c) 22%,var(--card));font-size:15px}.gpm{margin:10px 0 14px}.gpm .gphint{margin-top:4px}
 .gpfix{display:inline-block;margin-inline-start:6px;padding:1px 8px;border-radius:99px;background:var(--ok);color:#fff;font-size:11px;font-weight:700}
 .gpmiss{margin:18px 0;padding:14px 18px;border-radius:14px;background:var(--card);border-left:4px solid var(--acc)}.gpmiss h3{margin-bottom:6px}.gpmiss p{margin:6px 0}
-.vids{margin:28px 0}.vids ul,.tips>ul{list-style:none;padding:0;display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}.vids a{display:block;padding:12px 16px;border-radius:12px;background:var(--card);color:var(--ink);text-decoration:none;font-weight:600}.vids a:hover{outline:2px solid var(--acc)}.tips>ul li{padding:12px 16px;border-radius:12px;background:var(--card)}
+.vids{margin:28px 0}.vids ul,.tips>ul{list-style:none;padding:0;display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}.vids a{display:block;padding:12px 16px;border-radius:12px;background:var(--card);color:var(--ink);text-decoration:none;font-weight:600}.vids li.on{grid-column:1/-1}.vids li.on>a{display:none}.vp{border-radius:12px;background:var(--card);overflow:hidden}.vp iframe{display:block;width:100%;aspect-ratio:16/9;border:0}.vpb{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 14px}.vpb b{margin-inline-end:auto}.vids .vpb a{padding:8px 0;background:none;text-decoration:underline}.vids a:hover{outline:2px solid var(--acc)}.tips>ul li{padding:12px 16px;border-radius:12px;background:var(--card)}
 .how{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:24px}
 .how h3{font-size:18px;margin-bottom:4px}.how p{margin:0;color:var(--mute)}
 .back{display:inline-block;color:#d3e6e2;text-decoration:none;margin-bottom:16px;padding:6px 0}
@@ -399,22 +399,22 @@ details.ref{margin-top:28px;padding:12px 16px;border-radius:12px;background:var(
 <div id="pops" aria-live="polite"></div>
 <script>const SUBJECTS=[];</script>
 <!-- Subjects: one file each. To add one, copy subjects/_template.js and add its script tag here. -->
-<script src="cloud-github.js?v=2026-12-09d" charset="utf-8"></script>
-<script src="subjects/chem130.js?v=2026-12-09d" charset="utf-8"></script>
-<script src="subjects/chem130-more.js?v=2026-12-09d" charset="utf-8"></script>
-<script src="subjects/chem130-exams.js?v=2026-12-09d" charset="utf-8"></script>
-<script src="subjects/chem130-notes-1.js?v=2026-12-09d" charset="utf-8"></script>
-<script src="subjects/chem130-notes-2.js?v=2026-12-09d" charset="utf-8"></script>
-<script src="subjects/chem130-eq.js?v=2026-12-09d" charset="utf-8"></script>
-<script src="subjects/chem130-img.js?v=2026-12-09d" charset="utf-8"></script>
-<script src="subjects/biol150.js?v=2026-12-09d" charset="utf-8"></script>
-<script src="subjects/biol150-more.js?v=2026-12-09d" charset="utf-8"></script>
-<script src="subjects/biol150-notes-1.js?v=2026-12-09d" charset="utf-8"></script>
-<script src="subjects/biol150-notes-2.js?v=2026-12-09d" charset="utf-8"></script>
-<script src="subjects/biol150-course.js?v=2026-12-09d" charset="utf-8"></script>
-<script src="subjects/distractors.js?v=2026-12-09d" charset="utf-8"></script>
-<script src="ptable.js?v=2026-12-09d" charset="utf-8"></script>
-<script src="cell.js?v=2026-12-09d" charset="utf-8"></script>
+<script src="cloud-github.js?v=2026-12-15" charset="utf-8"></script>
+<script src="subjects/chem130.js?v=2026-12-15" charset="utf-8"></script>
+<script src="subjects/chem130-more.js?v=2026-12-15" charset="utf-8"></script>
+<script src="subjects/chem130-exams.js?v=2026-12-15" charset="utf-8"></script>
+<script src="subjects/chem130-notes-1.js?v=2026-12-15" charset="utf-8"></script>
+<script src="subjects/chem130-notes-2.js?v=2026-12-15" charset="utf-8"></script>
+<script src="subjects/chem130-eq.js?v=2026-12-15" charset="utf-8"></script>
+<script src="subjects/chem130-img.js?v=2026-12-15" charset="utf-8"></script>
+<script src="subjects/biol150.js?v=2026-12-15" charset="utf-8"></script>
+<script src="subjects/biol150-more.js?v=2026-12-15" charset="utf-8"></script>
+<script src="subjects/biol150-notes-1.js?v=2026-12-15" charset="utf-8"></script>
+<script src="subjects/biol150-notes-2.js?v=2026-12-15" charset="utf-8"></script>
+<script src="subjects/biol150-course.js?v=2026-12-15" charset="utf-8"></script>
+<script src="subjects/distractors.js?v=2026-12-15" charset="utf-8"></script>
+<script src="ptable.js?v=2026-12-15" charset="utf-8"></script>
+<script src="cell.js?v=2026-12-15" charset="utf-8"></script>
 <script>
 {
 const K='chemquest-v1'; // original key kept so earlier progress still loads
@@ -600,7 +600,9 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-lb]');if(!b)ret
   if(on)p.lb=true;else delete p.lb;saveA();
   (on?lbPut(p,true):lbDel(p)).then(()=>{sfx.tap();if(location.hash==='#leaders')leaders()})
   .catch(()=>{if(on)delete p.lb;else p.lb=true;saveA();b.disabled=false;const m=$('.pwmsg');if(m)m.textContent='That didn’t work. The leaderboard may not be switched on yet.'})});
-const vids=(V,h)=>V&&V.length?`<div class="vids"><h2>${h||'Videos'}</h2><ul>${V.map(([t,id])=>`<li><a href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">▶ ${t}</a></li>`).join('')}</ul></div>`:'';
+const vids=(V,h)=>V&&V.length?`<div class="vids"><h2>${h||'Videos'}</h2><ul>${V.map(([t,id])=>`<li><a href="https://www.youtube.com/watch?v=${id}" data-vid="${id}" target="_blank" rel="noopener">▶ ${t}</a></li>`).join('')}</ul></div>`:'';
+// Play in the page: YouTube loads only after a click, one video at a time, from its no-cookie address. Ctrl-click still opens YouTube.
+const vidStop=()=>$$('.vp').forEach(p=>{p.parentElement.classList.remove('on');p.remove()});
 const tipsBand=s=>s.tips?`<section class="band"><div class="wrap tips"><h2>${s.tips.h}</h2><ul>${s.tips.p.map(x=>`<li>${x}</li>`).join('')}</ul>${vids(s.tips.V,'Study-skill videos')}</div></section>`:'';
 const howBand=()=>`<section class="band"><div class="wrap how">${HOW.map(h=>`<div><h3>${h[0]}</h3><p>${h[1]}</p></div>`).join('')}</div></section>`;
 
@@ -856,6 +858,9 @@ function route(){clearInterval(timer);sayStop();run=null;tp=null;mt=null;ex=null
   else if(s&&m[2]&&s.ch[m[2]-1]){if(sub!==s||cur!==m[2]-1)fc=null;sub=s;cur=m[2]-1;chapter()}
   else if(s||SUB.length===1){sub=s||SUB[0];subject()}else library();scrollTo(0,0)}
 addEventListener('hashchange',()=>{tab='learn';fc=null;route()});
+app.addEventListener('click',e=>{if(e.target.closest('[data-vx]')){const a=e.target.closest('li').querySelector('a');vidStop();a.focus();return}
+  const a=e.target.closest('[data-vid]');if(!a||e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();sayStop();vidStop();const li=a.parentElement,t=esc(a.textContent.slice(2));li.classList.add('on');
+  li.insertAdjacentHTML('beforeend',`<div class="vp"><iframe src="https://www.youtube-nocookie.com/embed/${a.dataset.vid}?autoplay=1&rel=0&playsinline=1" title="${t}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><div class="vpb"><b>${t}</b><button class="btn alt ink" data-vx>Close video</button><a href="${a.href}" target="_blank" rel="noopener">Open on YouTube</a></div></div>`);li.scrollIntoView({block:'nearest'})});
 app.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='typeform')grade()});
 app.addEventListener('click',e=>{const j=e.target.closest('[data-jump]');if(!j)return;e.preventDefault();const t=document.getElementById(j.dataset.jump);if(t){t.scrollIntoView({behavior:RM.matches?'auto':'smooth'});t.focus({preventScroll:true})}});
 app.addEventListener('change',e=>examInput(e.target));
