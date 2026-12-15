@@ -428,6 +428,7 @@ function normS(S){S=Object.assign({xp:0,best:{},miss:{},known:{},read:{},last:''
     const fix=o=>Object.fromEntries(Object.entries(o||{}).map(([a,b])=>[a.includes(':')?a:'chem130:'+a,b]));
     for(const k of ['best','miss','known','read'])S[k]=fix(S[k]);
     S.speed=typeof S.speed==='number'?{chem130:S.speed}:(S.speed||{});S.match=S.match||{};S.v=2}
+  for(const k in S.gnt)if(S.gnt[k].score<S.gnt[k].i)delete S.gnt[k]; // a Gauntlet with a miss can't be resumed
   return S}
 
 // Accounts: named profiles, each with its own progress. Signed in to Claude, they sync through the page's private db.
@@ -623,7 +624,7 @@ function subject(){const s=sub,nm=missIn(s).length;
   app.innerHTML=`<section class="band hero"><div class="wrap">
   ${SUB.length>1?'<a class="back" href="#">← All subjects</a>':''}
   <div class="herohead"><div><h1>${s.name}</h1><p>${s.course?s.course+'. ':''}Pick a chapter tile to study it seven ways, or test yourself across all of them. Rank: <b>${rank()}</b>.</p></div>
-  <div class="acts">${s.exams?`<a class="btn" href="#${s.id}-exams">Mock exams</a>`:''}<button class="btn${s.exams?' alt':''}" data-go="mix">Mixed quiz</button><button class="btn alt" data-go="speed">60-second speed round${S.speed[s.id]?' · best '+S.speed[s.id]:''}</button><button class="btn alt" data-go="review" ${nm?'':'disabled'}>Fix mistakes (${nm})</button>${(g=>g?`<button class="btn alt" data-go="gauntlet">Resume the Gauntlet · ${g.i}/${g.ids.length}</button><button class="btn alt" data-go="gnew">Restart</button>`:`<button class="btn alt" data-go="gauntlet">The Gauntlet · all ${s.ALL.length} questions</button>`)(S.gnt[s.id])}</div></div>
+  <div class="acts">${s.exams?`<a class="btn" href="#${s.id}-exams">Mock exams</a>`:''}<button class="btn${s.exams?' alt':''}" data-go="mix">Mixed quiz</button><button class="btn alt" data-go="speed">60-second speed round${S.speed[s.id]?' · best '+S.speed[s.id]:''}</button><button class="btn alt" data-go="review" ${nm?'':'disabled'}>Fix mistakes (${nm})</button>${(g=>g?`<button class="btn alt" data-go="gauntlet">Resume the Gauntlet · ${g.i}/${g.ids.length}</button><button class="btn alt" data-go="gnew">Restart</button>`:`<button class="btn alt" data-go="gauntlet">The Gauntlet · all ${s.ALL.length} questions, no misses</button>`)(S.gnt[s.id])}</div></div>
   ${s.id==='biol150'&&window.CELL?CELL.tree(s,tile):`<nav class="table" aria-label="Chapters">${s.ch.map((_,i)=>tile(s,i,1)).join('')}</nav>
   <div class="legend">${s.units.map(u=>`<span style="--c:${u[1]}">${u[0]}</span>`).join('')}</div>`}
   </div></section>${s.id==='chem130'&&window.PTABLE?PTABLE.html():''}${s.id==='biol150'&&window.CELL?CELL.html():''}${howBand()}${tipsBand(s)}`}
@@ -741,12 +742,12 @@ function answer(k){if(!run||run.ans)return;run.ans=true;const q=run.qs[run.i],ok
   $$('.opt').forEach((b,j)=>{b.disabled=true;if(run.ch[j]===q.ok)b.classList.add('right');else if(j===k)b.classList.add('wrong')});
   if(ok){if(run.mode==='path'&&run.miss.has(q.id))run.fixed.add(q.id);run.score++;run.combo++;run.maxc=Math.max(run.maxc,run.combo);const p=(run.track?10:6)*mult(run.combo);run.xp+=p;if(run.track){S.best[q.id]=1;delete S.miss[q.id]}gain(p);
     hype(run.combo,$$('.opt')[k]);$('.qcard').className='qcard heat'+heat(run.combo);$('.combo').outerHTML=comboTag(run.combo)}
-  else{if(run.combo>=3)pop(`Streak ended at ${run.combo}`);$('.qcard').className='qcard';$('.combo').outerHTML=comboTag(0);run.combo=0;if(run.mode==='path'){run.miss.add(q.id);S.pathx[gpKey()]=1;if((run.tries[q.id]=(run.tries[q.id]||0)+1)<2)run.qs.push(q)}if(run.track){S.miss[q.id]=1;save()}sfx.bad()}
+  else{if(run.mode==='gauntlet'){run.dead=1;delete S.gnt[sub.id]}if(run.combo>=3)pop(`Streak ended at ${run.combo}`);$('.qcard').className='qcard';$('.combo').outerHTML=comboTag(0);run.combo=0;if(run.mode==='path'){run.miss.add(q.id);S.pathx[gpKey()]=1;if((run.tries[q.id]=(run.tries[q.id]||0)+1)<2)run.qs.push(q)}if(run.track){S.miss[q.id]=1;save()}sfx.bad()}
   const g=$('.gap');if(g){g.textContent=strip(q.ok);g.style.color='inherit'}
   const last=run.mode!=='speed'&&run.i+1>=run.qs.length;
-  $('#fb').innerHTML=`<div class="fb${ok?'':' no'}"><b>${ok?'Correct!':'Not quite.'}</b>${ok||q.opts?'':` Answer: ${q.ok}`}<p>${q.long?'':q.x||''}</p>${!ok&&run.mode==='path'?gpHint(q):''}${q.img&&q.img.w==='a'?fig(q.img.f):''}<div class="row"><button class="btn" data-act="next">${last?(run.mode==='path'?'Continue':'See results'):'Next'} (Enter)</button></div></div>`;
+  $('#fb').innerHTML=`<div class="fb${ok?'':' no'}"><b>${ok?'Correct!':'Not quite.'}</b>${ok||q.opts?'':` Answer: ${q.ok}`}<p>${q.long?'':q.x||''}</p>${run.dead?`<p><b>The Gauntlet resets.</b> You got ${run.score} of ${run.qs.length} in a row.</p>`:''}${!ok&&run.mode==='path'?gpHint(q):''}${q.img&&q.img.w==='a'?fig(q.img.f):''}<div class="row"><button class="btn" data-act="next">${run.dead?'Start over':last?(run.mode==='path'?'Continue':'See results'):'Next'} (Enter)</button></div></div>`;
   if(ok&&run.mode==='speed')setTimeout(()=>{if(run&&run.ans&&run.qs[run.i]===q)next()},550)}
-function next(){if(!run)return;run.i++;if(run.mode==='gauntlet'){S.gnt[sub.id]={ids:run.qs.map(q=>q.id),i:run.i,score:run.score,maxc:run.maxc};save()} // resume point survives Quit and reloads
+function next(){if(!run)return;if(run.dead)return start('gauntlet');run.i++;if(run.mode==='gauntlet'){S.gnt[sub.id]={ids:run.qs.map(q=>q.id),i:run.i,score:run.score,maxc:run.maxc};save()} // resume point survives Quit and reloads
   if(run.mode==='speed'&&run.i>=run.qs.length)run.i=0;if(run.mode!=='speed'&&run.i>=run.qs.length)return finish();ask()}
 function finish(){clearInterval(timer);if(!run)return;const r=run;run=null;if(r.mode==='path')return gpDone(r);let note='';if(r.mode==='gauntlet'){delete S.gnt[sub.id];save()}
   if(r.mode==='speed'&&r.score>(S.speed[sub.id]||0)){S.speed[sub.id]=r.score;note='New personal best!';save()}
