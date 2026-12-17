@@ -404,30 +404,30 @@ details.ref{margin-top:28px;padding:12px 16px;border-radius:12px;background:var(
 <div id="pops" aria-live="polite"></div>
 <script>const SUBJECTS=[];</script>
 <!-- Subjects: one file each. To add one, copy subjects/_template.js and add its script tag here. -->
-<script src="cloud-github.js?v=2026-12-17" charset="utf-8"></script>
-<script src="subjects/chem130.js?v=2026-12-17" charset="utf-8"></script>
-<script src="subjects/chem130-more.js?v=2026-12-17" charset="utf-8"></script>
-<script src="subjects/chem130-exams.js?v=2026-12-17" charset="utf-8"></script>
-<script src="subjects/chem130-prep.js?v=2026-12-17" charset="utf-8"></script>
-<script src="subjects/chem130-notes-1.js?v=2026-12-17" charset="utf-8"></script>
-<script src="subjects/chem130-notes-2.js?v=2026-12-17" charset="utf-8"></script>
-<script src="subjects/chem130-eq.js?v=2026-12-17" charset="utf-8"></script>
-<script src="subjects/chem130-img.js?v=2026-12-17" charset="utf-8"></script>
-<script src="subjects/biol150.js?v=2026-12-17" charset="utf-8"></script>
-<script src="subjects/biol150-more.js?v=2026-12-17" charset="utf-8"></script>
-<script src="subjects/biol150-notes-1.js?v=2026-12-17" charset="utf-8"></script>
-<script src="subjects/biol150-notes-2.js?v=2026-12-17" charset="utf-8"></script>
-<script src="subjects/biol150-course.js?v=2026-12-17" charset="utf-8"></script>
-<script src="subjects/distractors.js?v=2026-12-17" charset="utf-8"></script>
-<script src="ptable.js?v=2026-12-17" charset="utf-8"></script>
-<script src="cell.js?v=2026-12-17" charset="utf-8"></script>
-<script src="calc.js?v=2026-12-17" charset="utf-8"></script>
+<script src="cloud-github.js?v=2026-12-17b" charset="utf-8"></script>
+<script src="subjects/chem130.js?v=2026-12-17b" charset="utf-8"></script>
+<script src="subjects/chem130-more.js?v=2026-12-17b" charset="utf-8"></script>
+<script src="subjects/chem130-exams.js?v=2026-12-17b" charset="utf-8"></script>
+<script src="subjects/chem130-prep.js?v=2026-12-17b" charset="utf-8"></script>
+<script src="subjects/chem130-notes-1.js?v=2026-12-17b" charset="utf-8"></script>
+<script src="subjects/chem130-notes-2.js?v=2026-12-17b" charset="utf-8"></script>
+<script src="subjects/chem130-eq.js?v=2026-12-17b" charset="utf-8"></script>
+<script src="subjects/chem130-img.js?v=2026-12-17b" charset="utf-8"></script>
+<script src="subjects/biol150.js?v=2026-12-17b" charset="utf-8"></script>
+<script src="subjects/biol150-more.js?v=2026-12-17b" charset="utf-8"></script>
+<script src="subjects/biol150-notes-1.js?v=2026-12-17b" charset="utf-8"></script>
+<script src="subjects/biol150-notes-2.js?v=2026-12-17b" charset="utf-8"></script>
+<script src="subjects/biol150-course.js?v=2026-12-17b" charset="utf-8"></script>
+<script src="subjects/distractors.js?v=2026-12-17b" charset="utf-8"></script>
+<script src="ptable.js?v=2026-12-17b" charset="utf-8"></script>
+<script src="cell.js?v=2026-12-17b" charset="utf-8"></script>
+<script src="calc.js?v=2026-12-17b" charset="utf-8"></script>
 <script>
 {
 const K='chemquest-v1'; // original key kept so earlier progress still loads
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],app=$('#app');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
-function normS(S){S=Object.assign({xp:0,best:{},miss:{},known:{},read:{},last:'',streak:0,speed:{},match:{},exam:{},snd:true,strict:false,t:0,gnt:{},path:{},flaw:{},gfl:{},pathx:{},prep:{}},S||{});
+function normS(S){S=Object.assign({xp:0,best:{},miss:{},known:{},read:{},last:'',streak:0,speed:{},match:{},exam:{},snd:true,strict:false,t:0,gnt:{},path:{},flaw:{},gfl:{},pathx:{},prep:{},exs:{}},S||{});
   if(!S.v){ // v1 stored chemistry-only ids like "13q1"; prefix them with the subject id
     const fix=o=>Object.fromEntries(Object.entries(o||{}).map(([a,b])=>[a.includes(':')?a:'chem130:'+a,b]));
     for(const k of ['best','miss','known','read'])S[k]=fix(S[k]);
@@ -825,14 +825,19 @@ function gradePart(p,a){const no={got:0,note:''};if(a===undefined||a===''||(Arra
 const exKey=e=>sub.id+':'+e.id,letter=p=>p>=90?'A':p>=80?'B':p>=70?'C':p>=60?'D':'F';
 function examList(){const L=sub.exams;
   app.innerHTML=`<section class="band hero"><div class="wrap"><a class="back" href="#${sub.id}">← ${sub.name}</a>
-  <div class="herohead"><div><h1>Mock exams</h1><p>Exam-style questions with fresh numbers every attempt. Answers aren’t marked until you submit, like the real thing. Then you get a grade, a breakdown by topic and a worked solution for every question.</p></div></div></div></section>
+  <div class="herohead"><div><h1>Mock exams</h1><p>Every start is a new version: new numbers, and questions you haven’t seen lately. Answers aren’t marked until you submit, like the real thing. Then you get a grade, a breakdown by topic and a worked solution for every question.</p></div></div></div></section>
   <section class="band"><div class="wrap exlist">${L.map((e,i)=>{const h=S.exam[exKey(e)],pts=e.gens.length;return `<div class="excard" style="--c:${col(sub,Math.min(i*3,sub.ch.length-1))};--i:${i}"><h2>${e.name}</h2><p>${e.desc}</p>
     <p class="note">${pts} questions · ${e.minutes} min${h?` · best ${h.best}% (${letter(h.best)}) · ${h.n} attempt${h.n>1?'s':''}`:''}</p>
-    <div class="row"><button class="btn" data-ex="go:${e.id}:1">Timed exam</button><button class="btn alt ink" data-ex="go:${e.id}:0">Untimed practice</button></div></div>`}).join('')}</div>
+    <div class="row"><button class="btn" data-ex="go:${e.id}:1">Version ${exVer(e)}, timed</button><button class="btn alt ink" data-ex="go:${e.id}:0">Version ${exVer(e)}, untimed</button></div></div>`}).join('')}</div>
   <p class="note wrap" style="margin-top:22px">Tips: type numbers like <b>3.45e-19</b> or <b>3.45 x 10^-19</b>. Numeric answers must be within about 1%, and a sig-fig slip costs one point, as on the paper exams. A reference sheet (constants, equations, ions, molar masses) sits under each question.</p></section>`}
+// Every start is a new version. S.exs remembers question fingerprints (wording without its numbers), so the least recently seen wording is drawn.
+const exVer=e=>(S.exs[exKey(e)]||{v:0}).v+1;
+function qSig(q){let h=0;for(const c of q.q.replace(/<[^>]+>/g,'').replace(/[\d.,−-]+/g,'#'))h=h*31+c.charCodeAt()|0;return (h>>>0).toString(36)}
 function examGo(id,timed){const e=sub.exams.find(x=>x.id===id);if(!e)return;clearInterval(timer);
-  const qs=[];for(const g of e.gens){let q,k=0;do q=g();while(k++<20&&qs.some(z=>z.q===q.q));qs.push(q)} // re-roll repeats (same molecule or equation twice)
-  ex={e,timed,qs,a:[],flag:[],i:0,end:timed?Date.now()+e.minutes*60000:0,t0:Date.now()};ex.a=ex.qs.map(()=>[]);sfx.chime();
+  const v=exVer(e),seen=(S.exs[exKey(e)]||{s:[]}).s.slice(),qs=[];
+  for(const g of e.gens){let q,age=1e9;for(let k=0;k<40&&age>=0;k++){const z=g(),a=seen.lastIndexOf(qSig(z));if(a<age){q=z;age=a}}seen.push(qSig(q));qs.push(q)}
+  S.exs[exKey(e)]={v,s:seen.slice(-250)};save();
+  ex={e,v,timed,qs,a:[],flag:[],i:0,end:timed?Date.now()+e.minutes*60000:0,t0:Date.now()};ex.a=ex.qs.map(()=>[]);sfx.chime();
   if(timed)timer=setInterval(examTick,500);examShow()}
 function examTick(){if(!ex||!ex.timed)return;const r=Math.max(0,ex.end-Date.now()),t=$('#etm');if(t){t.textContent=Math.floor(r/60000)+':'+String(Math.floor(r/1000)%60).padStart(2,'0');t.classList.toggle('hurry',r<5*60000)}if(r<=0)examSubmit(true)}
 const answered=i=>ex.qs[i].parts.some((p,j)=>{const a=ex.a[i][j];return a!==undefined&&a!==''&&!(Array.isArray(a)&&!a.length)});
@@ -841,7 +846,7 @@ const partHTML=(q,A)=>q.parts.map((p,j)=>{const a=A[j],lab=p.p||(q.parts.length>
     return `<label class="part"><span class="lab">${lab}</span><span class="row" style="margin:0"><input class="ans" data-pj="${j}" autocomplete="off" spellcheck="false" value="${(a||'').replace(/"/g,'&quot;')}" placeholder="${p.hint?'e.g. '+p.hint:p.t==='num'?(p.exact?'a whole number, e.g. -2':'e.g. 1.23e-4'):''}">${p.unit?`<span class="unit">${p.unit}</span>`:''}</span></label>`}).join('');
 function examShow(){const q=ex.qs[ex.i],n=ex.qs.length,pts=q.parts.reduce((t,p)=>t+p.pts,0),A=ex.a[ex.i];
   app.innerHTML=`<section class="band"><div class="wrap narrow">
-  <div class="qtop"><button class="btn alt ink" data-ex="quit" style="min-height:40px;padding:6px 14px">Leave</button><b>${ex.e.name.split(':')[0]}</b><span class="sp">${ex.timed?'<b id="etm">…</b> left':'Untimed practice'}</span></div>
+  <div class="qtop"><button class="btn alt ink" data-ex="quit" style="min-height:40px;padding:6px 14px">Leave</button><b>${ex.e.name.split(':')[0]} · version ${ex.v}</b><span class="sp">${ex.timed?'<b id="etm">…</b> left':'Untimed practice'}</span></div>
   <nav class="enav" aria-label="Questions">${ex.qs.map((_,i)=>`<button data-ex="to:${i}" class="${answered(i)?'done':''}${i===ex.i?' cur':''}${ex.flag[i]?' flag':''}" aria-label="Question ${i+1}${answered(i)?', answered':''}${ex.flag[i]?', flagged':''}" ${i===ex.i?'aria-current="true"':''}>${i+1}</button>`).join('')}</nav>
   <div class="qcard"><p class="qch">Question ${ex.i+1} of ${n} · ${q.topic} · ${pts} point${pts>1?'s':''}</p><div class="qstem">${q.q}</div>${partHTML(q,A)}</div>
   <div class="row"><button class="btn alt ink" data-ex="to:${ex.i-1}" ${ex.i?'':'disabled'}>← Previous</button><button class="btn alt ink" data-ex="flag">${ex.flag[ex.i]?'Unflag':'Flag for review'}</button>${ex.i<n-1?`<button class="btn" data-ex="to:${ex.i+1}">Next →</button>`:''}<button class="btn${ex.i<n-1?' alt ink':''}" data-ex="submit">Submit exam</button></div>
@@ -860,11 +865,11 @@ function examSubmit(auto){if(!ex)return;
   gain(20+pct*.8);const mins=Math.round((Date.now()-r.t0)/60000);
   setTimeout(pct>=70?sfx.win:sfx.done,150);if(pct>=70)setTimeout(()=>confetti(innerWidth/2,innerHeight/3,pct>=90?150:80),200);
   const topics=Object.entries(top).sort((a,b)=>a[1][0]/a[1][1]-b[1][0]/b[1][1]);
-  app.innerHTML=`<section class="band"><div class="wrap narrow"><button class="back btn alt ink" style="min-height:40px;padding:6px 14px" data-ex="list">← Mock exams</button><h2>${r.e.name}${auto?' · time’s up':''}</h2>
+  app.innerHTML=`<section class="band"><div class="wrap narrow"><button class="back btn alt ink" style="min-height:40px;padding:6px 14px" data-ex="list">← Mock exams</button><h2>${r.e.name} · version ${r.v}${auto?' · time’s up':''}</h2>
   <div class="stats" style="align-items:end"><div><span class="grade">${letter(pct)}</span></div><div><b>${pct}%</b>score</div><div><b>${got} / ${tot}</b>points</div><div><b>${mins} min</b>time</div><div><b>${h.best}%</b>${nb?'new best!':'best'}</div></div>
   ${h.hist.length>1?`<p class="note">Last attempts: ${h.hist.join('% → ')}%</p>`:''}
   <h3 style="margin-top:24px">By topic</h3>${topics.map(([t,[a,b]],i)=>`<div class="tbar${a/b<.6?' low':''}"><span>${t}</span><span class="meter"><i style="width:${a/b*100}%;animation-delay:${i*50}ms"></i></span><b>${Math.round(a/b*100)}%</b></div>`).join('')}
-  <div class="row"><button class="btn" data-ex="go:${r.e.id}:${r.timed?1:0}">New ${r.timed?'timed':'practice'} exam</button><button class="btn alt ink" data-ex="missed">Show only missed</button><button class="btn alt ink" data-ex="list">All exams</button></div>
+  <div class="row"><button class="btn" data-ex="go:${r.e.id}:${r.timed?1:0}">Start version ${exVer(r.e)} (${r.timed?'timed':'untimed'})</button><button class="btn alt ink" data-ex="missed">Show only missed</button><button class="btn alt ink" data-ex="list">All exams</button></div>
   <h3 style="margin-top:28px">Review</h3><div id="revs">${r.qs.map((q,i)=>{const z=res[i];return `<div class="rev ${z.gq===z.tq?'':z.gq?'mid':'no'}" data-full="${z.gq===z.tq}"><p class="qch">Question ${i+1} · ${q.topic} · ${z.gq}/${z.tq} pts</p><div class="qstem">${q.q}</div>
     ${q.parts.map((p,j)=>`<p class="pr">${p.p?`<b>${p.p}:</b> `:''}You: <b class="${z.g[j].got===p.pts?'ok':'no'}">${showAns(p,r.a[i][j])}</b>${z.g[j].got===p.pts&&!z.g[j].note?'':` · Answer: <b>${p.t==='mc'?p.opts[p.ans]:p.t==='multi'?p.ans.map(k=>p.opts[k]).join(', '):p.show}</b>`}${z.g[j].note?` · <span class="note">${z.g[j].note}</span>`:''}</p>`).join('')}
     <div class="x">${q.x}</div></div>`}).join('')}</div></div></section>`;
@@ -872,10 +877,10 @@ function examSubmit(auto){if(!ex)return;
 
 // Exam prep: each subject may supply prep:{name,intro,topics:[{id,t,d,x:notes,g:[generators]}],sheet,exam}. Three right in a row marks a topic ready.
 const PN=3,ppGet=t=>S.prep[sub.id+':'+t.id]||{k:0,ok:0};let pp=null;
-function prepHome(){const P=sub.prep,n=P.topics.filter(t=>ppGet(t).ok).length,nx=P.topics.findIndex(t=>!ppGet(t).ok);
+function prepHome(){const P=sub.prep,me=sub.exams.find(x=>x.id===P.exam),n=P.topics.filter(t=>ppGet(t).ok).length,nx=P.topics.findIndex(t=>!ppGet(t).ok);
   app.innerHTML=`<section class="band hero"><div class="wrap"><a class="back" href="#${sub.id}">← ${sub.name}</a>
   <div class="herohead"><div><h1>${P.name}</h1><p>${P.intro}</p><p><b>${n} of ${P.topics.length}</b> topics ready.</p></div>
-  <div class="acts"><a class="btn" href="#${sub.id}-prep${(nx<0?0:nx)+1}">${nx<0?'Review from the start':n?'Continue: '+P.topics[nx].t:'Start with lesson 1'}</a><button class="btn alt" data-ex="go:${P.exam}:1">Timed mock exam</button><button class="btn alt" data-ex="go:${P.exam}:0">Untimed mock exam</button></div></div></div></section>
+  <div class="acts"><a class="btn" href="#${sub.id}-prep${(nx<0?0:nx)+1}">${nx<0?'Review from the start':n?'Continue: '+P.topics[nx].t:'Start with lesson 1'}</a><button class="btn alt" data-ex="go:${P.exam}:1">Timed mock exam, version ${exVer(me)}</button><button class="btn alt" data-ex="go:${P.exam}:0">Untimed mock exam</button></div></div></div></section>
   <section class="band"><div class="wrap exlist">${P.topics.map((t,i)=>{const g=ppGet(t);return `<div class="excard" style="--c:${g.ok?'var(--ok)':'#ffc48a'};--i:${i}"><h2>${i+1}. ${t.t}</h2><p>${t.d}</p><p class="note">${g.ok?'✓ Ready':g.k?g.k+' of '+PN+' in a row':'Not started'}</p><div class="row"><a class="btn${g.ok?' alt ink':''}" href="#${sub.id}-prep${i+1}">${g.ok?'Review':'Learn'}</a></div></div>`}).join('')}</div></section>
   <section class="band" style="--c:#ffc48a"><div class="wrap narrow"><h2>Last look before the exam</h2>${md(P.sheet)}</div></section>`}
 function prepTopic(i){const T=sub.prep.topics,t=T[i];pp={t,q:null};
