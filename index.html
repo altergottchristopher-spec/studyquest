@@ -404,28 +404,29 @@ details.ref{margin-top:28px;padding:12px 16px;border-radius:12px;background:var(
 <div id="pops" aria-live="polite"></div>
 <script>const SUBJECTS=[];</script>
 <!-- Subjects: one file each. To add one, copy subjects/_template.js and add its script tag here. -->
-<script src="cloud-github.js?v=2026-12-15" charset="utf-8"></script>
-<script src="subjects/chem130.js?v=2026-12-15" charset="utf-8"></script>
-<script src="subjects/chem130-more.js?v=2026-12-15" charset="utf-8"></script>
-<script src="subjects/chem130-exams.js?v=2026-12-15" charset="utf-8"></script>
-<script src="subjects/chem130-notes-1.js?v=2026-12-15" charset="utf-8"></script>
-<script src="subjects/chem130-notes-2.js?v=2026-12-15" charset="utf-8"></script>
-<script src="subjects/chem130-eq.js?v=2026-12-15" charset="utf-8"></script>
-<script src="subjects/chem130-img.js?v=2026-12-15" charset="utf-8"></script>
-<script src="subjects/biol150.js?v=2026-12-15" charset="utf-8"></script>
-<script src="subjects/biol150-more.js?v=2026-12-15" charset="utf-8"></script>
-<script src="subjects/biol150-notes-1.js?v=2026-12-15" charset="utf-8"></script>
-<script src="subjects/biol150-notes-2.js?v=2026-12-15" charset="utf-8"></script>
-<script src="subjects/biol150-course.js?v=2026-12-15" charset="utf-8"></script>
-<script src="subjects/distractors.js?v=2026-12-15" charset="utf-8"></script>
-<script src="ptable.js?v=2026-12-15" charset="utf-8"></script>
-<script src="cell.js?v=2026-12-15" charset="utf-8"></script>
+<script src="cloud-github.js?v=2026-12-17" charset="utf-8"></script>
+<script src="subjects/chem130.js?v=2026-12-17" charset="utf-8"></script>
+<script src="subjects/chem130-more.js?v=2026-12-17" charset="utf-8"></script>
+<script src="subjects/chem130-exams.js?v=2026-12-17" charset="utf-8"></script>
+<script src="subjects/chem130-prep.js?v=2026-12-17" charset="utf-8"></script>
+<script src="subjects/chem130-notes-1.js?v=2026-12-17" charset="utf-8"></script>
+<script src="subjects/chem130-notes-2.js?v=2026-12-17" charset="utf-8"></script>
+<script src="subjects/chem130-eq.js?v=2026-12-17" charset="utf-8"></script>
+<script src="subjects/chem130-img.js?v=2026-12-17" charset="utf-8"></script>
+<script src="subjects/biol150.js?v=2026-12-17" charset="utf-8"></script>
+<script src="subjects/biol150-more.js?v=2026-12-17" charset="utf-8"></script>
+<script src="subjects/biol150-notes-1.js?v=2026-12-17" charset="utf-8"></script>
+<script src="subjects/biol150-notes-2.js?v=2026-12-17" charset="utf-8"></script>
+<script src="subjects/biol150-course.js?v=2026-12-17" charset="utf-8"></script>
+<script src="subjects/distractors.js?v=2026-12-17" charset="utf-8"></script>
+<script src="ptable.js?v=2026-12-17" charset="utf-8"></script>
+<script src="cell.js?v=2026-12-17" charset="utf-8"></script>
 <script>
 {
 const K='chemquest-v1'; // original key kept so earlier progress still loads
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],app=$('#app');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
-function normS(S){S=Object.assign({xp:0,best:{},miss:{},known:{},read:{},last:'',streak:0,speed:{},match:{},exam:{},snd:true,strict:false,t:0,gnt:{},path:{},flaw:{},gfl:{},pathx:{}},S||{});
+function normS(S){S=Object.assign({xp:0,best:{},miss:{},known:{},read:{},last:'',streak:0,speed:{},match:{},exam:{},snd:true,strict:false,t:0,gnt:{},path:{},flaw:{},gfl:{},pathx:{},prep:{}},S||{});
   if(!S.v){ // v1 stored chemistry-only ids like "13q1"; prefix them with the subject id
     const fix=o=>Object.fromEntries(Object.entries(o||{}).map(([a,b])=>[a.includes(':')?a:'chem130:'+a,b]));
     for(const k of ['best','miss','known','read'])S[k]=fix(S[k]);
@@ -626,7 +627,7 @@ function subject(){const s=sub,nm=missIn(s).length;
   app.innerHTML=`<section class="band hero"><div class="wrap">
   ${SUB.length>1?'<a class="back" href="#">← All subjects</a>':''}
   <div class="herohead"><div><h1>${s.name}</h1><p>${s.course?s.course+'. ':''}Pick a chapter tile to study it seven ways, or test yourself across all of them. Rank: <b>${rank()}</b>.</p></div>
-  <div class="acts">${s.exams?`<a class="btn" href="#${s.id}-exams">Mock exams</a>`:''}<button class="btn${s.exams?' alt':''}" data-go="mix">Mixed quiz</button><button class="btn alt" data-go="speed">60-second speed round${S.speed[s.id]?' · best '+S.speed[s.id]:''}</button><button class="btn alt" data-go="review" ${nm?'':'disabled'}>Fix mistakes (${nm})</button>${(g=>g?`<button class="btn alt" data-go="gauntlet">Resume the Gauntlet · ${g.i}/${g.ids.length}</button><button class="btn alt" data-go="gnew">Restart</button>`:`<button class="btn alt" data-go="gauntlet">The Gauntlet · all ${s.ALL.length} questions, no misses</button>`)(S.gnt[s.id])}</div></div>
+  <div class="acts">${s.prep?`<a class="btn" href="#${s.id}-prep">${s.prep.name}</a>`:''}${s.exams?`<a class="btn${s.prep?' alt':''}" href="#${s.id}-exams">Mock exams</a>`:''}<button class="btn${s.exams?' alt':''}" data-go="mix">Mixed quiz</button><button class="btn alt" data-go="speed">60-second speed round${S.speed[s.id]?' · best '+S.speed[s.id]:''}</button><button class="btn alt" data-go="review" ${nm?'':'disabled'}>Fix mistakes (${nm})</button>${(g=>g?`<button class="btn alt" data-go="gauntlet">Resume the Gauntlet · ${g.i}/${g.ids.length}</button><button class="btn alt" data-go="gnew">Restart</button>`:`<button class="btn alt" data-go="gauntlet">The Gauntlet · all ${s.ALL.length} questions, no misses</button>`)(S.gnt[s.id])}</div></div>
   ${s.id==='biol150'&&window.CELL?CELL.tree(s,tile):`<nav class="table" aria-label="Chapters">${s.ch.map((_,i)=>tile(s,i,1)).join('')}</nav>
   <div class="legend">${s.units.map(u=>`<span style="--c:${u[1]}">${u[0]}</span>`).join('')}</div>`}
   </div></section>${s.id==='chem130'&&window.PTABLE?PTABLE.html():''}${s.id==='biol150'&&window.CELL?CELL.html():''}${howBand()}${tipsBand(s)}`}
@@ -834,14 +835,14 @@ function examGo(id,timed){const e=sub.exams.find(x=>x.id===id);if(!e)return;clea
   if(timed)timer=setInterval(examTick,500);examShow()}
 function examTick(){if(!ex||!ex.timed)return;const r=Math.max(0,ex.end-Date.now()),t=$('#etm');if(t){t.textContent=Math.floor(r/60000)+':'+String(Math.floor(r/1000)%60).padStart(2,'0');t.classList.toggle('hurry',r<5*60000)}if(r<=0)examSubmit(true)}
 const answered=i=>ex.qs[i].parts.some((p,j)=>{const a=ex.a[i][j];return a!==undefined&&a!==''&&!(Array.isArray(a)&&!a.length)});
-function examShow(){const q=ex.qs[ex.i],n=ex.qs.length,pts=q.parts.reduce((t,p)=>t+p.pts,0),A=ex.a[ex.i];
-  const part=(p,j)=>{const a=A[j],lab=p.p||(q.parts.length>1?'Part '+(j+1):'Your answer');
+const partHTML=(q,A)=>q.parts.map((p,j)=>{const a=A[j],lab=p.p||(q.parts.length>1?'Part '+(j+1):'Your answer');
     if(p.t==='mc'||p.t==='multi')return `<fieldset class="part"><legend>${lab}${p.t==='multi'?' (select all that apply)':''}</legend><div class="opts">${p.opts.map((o,k)=>`<label class="opt" style="--i:${k}"><input type="${p.t==='mc'?'radio':'checkbox'}" name="p${j}" value="${k}" data-pj="${j}" ${(p.t==='mc'?a===k:(a||[]).includes(k))?'checked':''}><span>${o}</span></label>`).join('')}</div></fieldset>`;
-    return `<label class="part"><span class="lab">${lab}</span><span class="row" style="margin:0"><input class="ans" data-pj="${j}" autocomplete="off" spellcheck="false" value="${(a||'').replace(/"/g,'&quot;')}" placeholder="${p.hint?'e.g. '+p.hint:p.t==='num'?(p.exact?'a whole number, e.g. -2':'e.g. 1.23e-4'):''}">${p.unit?`<span class="unit">${p.unit}</span>`:''}</span></label>`};
+    return `<label class="part"><span class="lab">${lab}</span><span class="row" style="margin:0"><input class="ans" data-pj="${j}" autocomplete="off" spellcheck="false" value="${(a||'').replace(/"/g,'&quot;')}" placeholder="${p.hint?'e.g. '+p.hint:p.t==='num'?(p.exact?'a whole number, e.g. -2':'e.g. 1.23e-4'):''}">${p.unit?`<span class="unit">${p.unit}</span>`:''}</span></label>`}).join('');
+function examShow(){const q=ex.qs[ex.i],n=ex.qs.length,pts=q.parts.reduce((t,p)=>t+p.pts,0),A=ex.a[ex.i];
   app.innerHTML=`<section class="band"><div class="wrap narrow">
   <div class="qtop"><button class="btn alt ink" data-ex="quit" style="min-height:40px;padding:6px 14px">Leave</button><b>${ex.e.name.split(':')[0]}</b><span class="sp">${ex.timed?'<b id="etm">…</b> left':'Untimed practice'}</span></div>
   <nav class="enav" aria-label="Questions">${ex.qs.map((_,i)=>`<button data-ex="to:${i}" class="${answered(i)?'done':''}${i===ex.i?' cur':''}${ex.flag[i]?' flag':''}" aria-label="Question ${i+1}${answered(i)?', answered':''}${ex.flag[i]?', flagged':''}" ${i===ex.i?'aria-current="true"':''}>${i+1}</button>`).join('')}</nav>
-  <div class="qcard"><p class="qch">Question ${ex.i+1} of ${n} · ${q.topic} · ${pts} point${pts>1?'s':''}</p><div class="qstem">${q.q}</div>${q.parts.map(part).join('')}</div>
+  <div class="qcard"><p class="qch">Question ${ex.i+1} of ${n} · ${q.topic} · ${pts} point${pts>1?'s':''}</p><div class="qstem">${q.q}</div>${partHTML(q,A)}</div>
   <div class="row"><button class="btn alt ink" data-ex="to:${ex.i-1}" ${ex.i?'':'disabled'}>← Previous</button><button class="btn alt ink" data-ex="flag">${ex.flag[ex.i]?'Unflag':'Flag for review'}</button>${ex.i<n-1?`<button class="btn" data-ex="to:${ex.i+1}">Next →</button>`:''}<button class="btn${ex.i<n-1?' alt ink':''}" data-ex="submit">Submit exam</button></div>
   <details class="ref"><summary>Reference sheet</summary>${sub.examRef||''}</details></div></section>`;
   examTick()}
@@ -868,19 +869,46 @@ function examSubmit(auto){if(!ex)return;
     <div class="x">${q.x}</div></div>`}).join('')}</div></div></section>`;
   scrollTo(0,0)}
 
+// Exam prep: each subject may supply prep:{name,intro,topics:[{id,t,d,x:notes,g:[generators]}],sheet,exam}. Three right in a row marks a topic ready.
+const PN=3,ppGet=t=>S.prep[sub.id+':'+t.id]||{k:0,ok:0};let pp=null;
+function prepHome(){const P=sub.prep,n=P.topics.filter(t=>ppGet(t).ok).length,nx=P.topics.findIndex(t=>!ppGet(t).ok);
+  app.innerHTML=`<section class="band hero"><div class="wrap"><a class="back" href="#${sub.id}">← ${sub.name}</a>
+  <div class="herohead"><div><h1>${P.name}</h1><p>${P.intro}</p><p><b>${n} of ${P.topics.length}</b> topics ready.</p></div>
+  <div class="acts"><a class="btn" href="#${sub.id}-prep${(nx<0?0:nx)+1}">${nx<0?'Review from the start':n?'Continue: '+P.topics[nx].t:'Start with lesson 1'}</a><button class="btn alt" data-ex="go:${P.exam}:1">Timed mock exam</button><button class="btn alt" data-ex="go:${P.exam}:0">Untimed mock exam</button></div></div></div></section>
+  <section class="band"><div class="wrap exlist">${P.topics.map((t,i)=>{const g=ppGet(t);return `<div class="excard" style="--c:${g.ok?'var(--ok)':'#ffc48a'};--i:${i}"><h2>${i+1}. ${t.t}</h2><p>${t.d}</p><p class="note">${g.ok?'✓ Ready':g.k?g.k+' of '+PN+' in a row':'Not started'}</p><div class="row"><a class="btn${g.ok?' alt ink':''}" href="#${sub.id}-prep${i+1}">${g.ok?'Review':'Learn'}</a></div></div>`}).join('')}</div></section>
+  <section class="band" style="--c:#ffc48a"><div class="wrap narrow"><h2>Last look before the exam</h2>${md(P.sheet)}</div></section>`}
+function prepTopic(i){const T=sub.prep.topics,t=T[i];pp={t,q:null};
+  app.innerHTML=`<section class="band" style="--c:#ffc48a"><div class="wrap narrow"><a class="back" href="#${sub.id}-prep">← ${sub.prep.name}</a>
+  <p class="gpk" style="margin-top:18px">Lesson ${i+1} of ${T.length}</p><h1>${t.t}</h1>${TTS?'<p><button class="say" data-say="ppx" aria-pressed="false">▶ Listen</button></p>':''}<div id="ppx">${md(t.x)}</div>
+  <h2 id="ppt" tabindex="-1" style="margin-top:36px;scroll-margin-top:130px;outline:0">Practice</h2><p class="note" id="pps"></p><form id="ppf"></form>
+  <details class="ref"><summary>Reference sheet</summary>${sub.examRef||''}</details>
+  <div class="row">${i?`<a class="btn alt ink" href="#${sub.id}-prep${i}">← ${T[i-1].t}</a>`:''}${i<T.length-1?`<a class="btn alt ink" href="#${sub.id}-prep${i+2}">${T[i+1].t} →</a>`:''}</div></div></section>`;ppAsk()}
+function ppStat(){const g=ppGet(pp.t);$('#pps').textContent=(g.ok?'✓ Ready. ':'')+(g.k?g.k+' in a row.':g.ok?'Keep going as long as you like.':'Get '+PN+' in a row to mark this topic ready.')}
+function ppAsk(){const old=pp.q&&pp.q.q;let n=0;do pp.q=pp.t.g[Math.random()*pp.t.g.length|0]();while(pp.q.q===old&&n++<20);pp.done=false;ppStat();
+  $('#ppf').innerHTML=`<div class="qcard"><p class="qch">${pp.q.topic}</p><div class="qstem">${pp.q.q}</div>${partHTML(pp.q,[])}</div><div id="ppr"><div class="row"><button class="btn">Check</button><button type="button" class="btn alt ink" data-pp="show">Show me how</button></div></div>`}
+function ppCheck(give){if(pp.done){ppAsk();const h=$('#ppt');h.scrollIntoView();return h.focus({preventScroll:true})}const q=pp.q,A=q.parts.map((p,j)=>{const e=$$(`#ppf [data-pj="${j}"]`);if(p.t!=='mc')return e[0].value.trim();const c=e.find(x=>x.checked);return c?+c.value:undefined});
+  if(!give&&A.some(a=>a===undefined||a===''))return pop('Answer it first');
+  const g=q.parts.map((p,j)=>gradePart(p,A[j])),ok=!give&&g.every((x,j)=>x.got===q.parts[j].pts||/^Value right/.test(x.note)),st={...ppGet(pp.t)};pp.done=true;$$('#ppf input').forEach(x=>x.disabled=true);
+  let won=false;if(ok){st.k++;if(st.k>=PN&&!st.ok){st.ok=1;won=true}}else st.k=0;S.prep[sub.id+':'+pp.t.id]=st;if(ok)gain(won?40:10);else{save();if(!give)sfx.bad()}
+  const ans=q.parts.map(p=>p.t==='mc'?p.opts[p.ans]:p.show).join(', ');
+  $('#ppr').innerHTML=`<div class="fb${ok?'':' no'}" role="status"><b>${ok?(won?'Correct! Topic ready.':'Correct!'):give?'Here’s how:':'Not quite.'}</b>${ok?'':` Answer: <b>${ans}</b>`}${ok&&g[0].note?`<p>Your value is right, but report ${q.parts[0].sf} significant figures. On the exam that can cost a point.</p>`:''}<p>${q.x}</p><div class="row"><button class="btn">New problem</button>${won?`<a class="btn alt ink" href="#${sub.id}-prep">All topics</a>`:''}</div></div>`;
+  ppStat();if(ok)hype(st.k,$('#ppr .fb'));if(won)confetti(innerWidth/2,innerHeight/3,90);$('#ppr .btn').focus({preventScroll:true})}
+
 function route(){clearInterval(timer);sayStop();run=null;tp=null;mt=null;ex=null;const h=location.hash.slice(1);
   if(h==='account'){account();return scrollTo(0,0)}
   if(h==='leaders'){document.documentElement.dataset.sub='';leaders();return scrollTo(0,0)}
   const old=h.match(/^ch-(\d+)$/);if(old)return location.replace('#'+SUB[0].id+'-'+old[1]); // links from the chemistry-only version
-  const m=h.match(/^([A-Za-z0-9]+)(?:-(\d+|exams))?$/),s=m&&SUB.find(x=>x.id===m[1]);document.documentElement.dataset.sub=s?s.id:'';
+  const m=h.match(/^([A-Za-z0-9]+)(?:-(\d+|exams|prep\d*))?$/),s=m&&SUB.find(x=>x.id===m[1]);document.documentElement.dataset.sub=s?s.id:'';
   if(s&&m[2]==='exams'&&s.exams){sub=s;examList()}
+  else if(s&&/^prep/.test(m[2])&&s.prep){sub=s;const i=m[2].slice(4)-1;s.prep.topics[i]?prepTopic(i):prepHome()}
   else if(s&&m[2]&&s.ch[m[2]-1]){if(sub!==s||cur!==m[2]-1)fc=null;sub=s;cur=m[2]-1;chapter()}
   else if(s||SUB.length===1){sub=s||SUB[0];subject()}else library();scrollTo(0,0)}
 addEventListener('hashchange',()=>{tab='learn';fc=null;route()});
 app.addEventListener('click',e=>{if(e.target.closest('[data-vx]')){const a=e.target.closest('li').querySelector('a');vidStop();a.focus();return}
   const a=e.target.closest('[data-vid]');if(!a||e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();sayStop();vidStop();const li=a.parentElement,t=esc(a.textContent.slice(2));li.classList.add('on');
   li.insertAdjacentHTML('beforeend',`<div class="vp"><iframe src="https://www.youtube-nocookie.com/embed/${a.dataset.vid}?autoplay=1&rel=0&playsinline=1" title="${t}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><div class="vpb"><b>${t}</b><button class="btn alt ink" data-vx>Close video</button><a href="${a.href}" target="_blank" rel="noopener">Open on YouTube</a></div></div>`);li.scrollIntoView({block:'nearest'})});
-app.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='typeform')grade()});
+app.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='typeform')grade();if(e.target.id==='ppf')ppCheck()});
+app.addEventListener('click',e=>{if(e.target.closest('[data-pp]'))ppCheck(true)});
 app.addEventListener('click',e=>{const j=e.target.closest('[data-jump]');if(!j)return;e.preventDefault();const t=document.getElementById(j.dataset.jump);if(t){t.scrollIntoView({behavior:RM.matches?'auto':'smooth'});t.focus({preventScroll:true})}});
 app.addEventListener('change',e=>examInput(e.target));
 app.addEventListener('input',e=>{if(e.target.matches('input.ans'))examInput(e.target)});
